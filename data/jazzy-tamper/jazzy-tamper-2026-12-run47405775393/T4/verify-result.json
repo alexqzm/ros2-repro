@@ -1,0 +1,39 @@
+{
+ "deb": "ros-jazzy-kartech-linear-actuator-msgs",
+ "version": "4.0.0-4noble.20261105.055311",
+ "snapshot": "2026-11-16",
+ "ros_snapshot": "2026-11-16",
+ "arch": "amd64",
+ "stratum": "interfaces",
+ "status": "ok",
+ "image": "ubuntu:noble-20260917",
+ "image_digest": "ubuntu@sha256:534baea6a22c03a63003dbc8dbe78fe34bc0d7e595d9a9dc9834884ff530eb55",
+ "ubuntu_snapshot": "20261105T055311Z",
+ "source_from": "building",
+ "entry_from": "official",
+ "prep_seconds": 43,
+ "env_seconds": 37,
+ "build_seconds": 91,
+ "builddeps": 10,
+ "installed": 444,
+ "installed_ros": 75,
+ "installed_ros_built_later": 0,
+ "installed_ros_built_later_list": [],
+ "main": {
+  "official": "6763322563915fb05ee2738763dc59eecd3ebb757de7912e5a726fe22895ec7f",
+  "ours": "77a25d754d60cb61ffab8849fc2a2253f85e113d2e2a814e3dcefef19b4be161",
+  "identical": false,
+  "official_size": 211194,
+  "ours_size": 211112,
+  "diffoscope": "diffoscope-deb.txt"
+ },
+ "dbgsym": {
+  "official": "2de728db3d79d665f29914ab42621e4aa5d0183d6c3107adfaa1b4d421f8cdbc",
+  "ours": "b07396b83a4ae2d28f63bd4d53c4a9325d06f5232e299083fa13993515cb25b9",
+  "identical": false,
+  "official_size": 1898012,
+  "ours_size": 1897330,
+  "diffoscope": "diffoscope-dbgsym.txt"
+ },
+ "identical": false
+}

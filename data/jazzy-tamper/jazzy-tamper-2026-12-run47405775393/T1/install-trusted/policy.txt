@@ -1,0 +1,7 @@
+ros-jazzy-class-loader:
+  Installed: 2.7.1-1noble.20261031.122417
+  Candidate: 2.7.1-1noble.20261031.122417
+  Version table:
+ *** 2.7.1-1noble.20261031.122417 500
+        500 file:/stage4/repo ./ Packages
+        100 /var/lib/dpkg/status

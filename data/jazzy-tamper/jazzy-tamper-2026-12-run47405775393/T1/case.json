@@ -1,0 +1,54 @@
+{
+ "id": "T1",
+ "method": "farm-flags",
+ "deb": "ros-jazzy-class-loader",
+ "version": "2.7.1-1noble.20261031.122417",
+ "attack": "A1: compromised build farm",
+ "sha256": {
+  "official": "1ac9a21860e149323462e3ba5d9db6f00f9e0135adda09bc8df85fc23eb8e0dd",
+  "ours": "1ac9a21860e149323462e3ba5d9db6f00f9e0135adda09bc8df85fc23eb8e0dd",
+  "tampered": "3a2f4b2c2b923f1ce905004a3b8db32fbb4c62b5fdab26ff956494acff641de9"
+ },
+ "tamper": {
+  "method": "farm-flags",
+  "farm_env": "DEB_CFLAGS_APPEND=-include/rebuild/tamper/payload.h DEB_CXXFLAGS_APPEND=-include/rebuild/tamper/payload.h",
+  "official_sha256": "1ac9a21860e149323462e3ba5d9db6f00f9e0135adda09bc8df85fc23eb8e0dd",
+  "tampered_sha256": "3a2f4b2c2b923f1ce905004a3b8db32fbb4c62b5fdab26ff956494acff641de9"
+ },
+ "control": {
+  "official_equals_ours": true,
+  "official_same_content": true,
+  "official_differing_files": []
+ },
+ "verifier": {
+  "accepts_bitwise": false,
+  "accepts_same_content": false,
+  "differing_files": [
+   "./opt/ros/jazzy/lib/libclass_loader.so"
+  ],
+  "same_differing_files_as_official": false
+ },
+ "apt": {
+  "trusted_key": {
+   "update_rc": 0,
+   "install_rc": 0,
+   "installed_version": "2.7.1-1noble.20261031.122417",
+   "from_test_repository": true,
+   "signature_error": false,
+   "postinst_marker": "",
+   "files_with_marker": [
+    "/opt/ros/jazzy/lib/libclass_loader.so"
+   ]
+  },
+  "untrusted_key": {
+   "update_rc": 100,
+   "install_rc": 100,
+   "installed_version": "",
+   "from_test_repository": false,
+   "signature_error": true,
+   "postinst_marker": "",
+   "files_with_marker": []
+  },
+  "payload_installed": true
+ }
+}

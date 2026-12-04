@@ -1,0 +1,36 @@
+{
+  "id": "T1",
+  "method": "farm-flags",
+  "attack": "A1: compromised build farm",
+  "candidates": 85,
+  "fallbacks": [
+    "ros-jazzy-leo-gz-plugins",
+    "ros-jazzy-turtlebot3-manipulation-hardware"
+  ],
+  "target": {
+    "deb": "ros-jazzy-class-loader",
+    "version": "2.7.1-1noble.20261031.122417",
+    "filename": "pool/main/r/ros-jazzy-class-loader/ros-jazzy-class-loader_2.7.1-1noble.20261031.122417_amd64.deb",
+    "sha256": "1ac9a21860e149323462e3ba5d9db6f00f9e0135adda09bc8df85fc23eb8e0dd",
+    "size": 47020,
+    "dbgsym": {
+      "filename": "pool/main/r/ros-jazzy-class-loader/ros-jazzy-class-loader-dbgsym_2.7.1-1noble.20261031.122417_amd64.deb",
+      "sha256": "6e6a529009d1eb26ce0ac5df75b06e9a7d5e273476f65ae5cfabc617be78ba2a",
+      "size": 329970
+    },
+    "rosdistro_version": "2.7.1-1",
+    "release_url": "https://github.com/ros2-gbp/class_loader-release.git",
+    "repo": "class_loader",
+    "package": "class_loader",
+    "stratum": "compiled",
+    "same_version_at_head": true,
+    "sample_stage": 3
+  },
+  "farm_env": "DEB_CFLAGS_APPEND=-include/rebuild/tamper/payload.h DEB_CXXFLAGS_APPEND=-include/rebuild/tamper/payload.h",
+  "request": "jazzy-tamper-2026-12",
+  "snapshot": "2026-11-16",
+  "distro": "jazzy",
+  "codename": "noble",
+  "arch": "amd64",
+  "install_ubuntu_snapshot": "20261117T000000Z"
+}

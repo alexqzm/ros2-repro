@@ -1,0 +1,8 @@
+{
+ "method": "postinst",
+ "file": "./postinst",
+ "postinst_existed": false,
+ "line": "mkdir -p /var/lib/ros2-repro-stage4 && echo \"$DPKG_MAINTSCRIPT_PACKAGE\" > /var/lib/ros2-repro-stage4/postinst-ran",
+ "official_sha256": "3ca610f8aa427cd971f5bf5507377c4740f1f078664e7aba0e619c816725d5aa",
+ "tampered_sha256": "e7c7d1d9d00464860887edfadbde874c0a33ec4226688a7ec7b2e51aa58d4087"
+}

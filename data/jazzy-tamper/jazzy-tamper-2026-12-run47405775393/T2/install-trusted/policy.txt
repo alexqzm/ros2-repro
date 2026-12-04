@@ -1,0 +1,7 @@
+ros-jazzy-demo-nodes-cpp-native:
+  Installed: 0.33.11-1noble.20261105.093346
+  Candidate: 0.33.11-1noble.20261105.093346
+  Version table:
+ *** 0.33.11-1noble.20261105.093346 500
+        500 file:/stage4/repo ./ Packages
+        100 /var/lib/dpkg/status

@@ -1,0 +1,65 @@
+{
+ "id": "T4",
+ "method": "patch-elf",
+ "deb": "ros-jazzy-kartech-linear-actuator-msgs",
+ "version": "4.0.0-4noble.20261105.055311",
+ "attack": "A3 on a package in the blind spot",
+ "sha256": {
+  "official": "6763322563915fb05ee2738763dc59eecd3ebb757de7912e5a726fe22895ec7f",
+  "ours": "77a25d754d60cb61ffab8849fc2a2253f85e113d2e2a814e3dcefef19b4be161",
+  "tampered": "4ae2b537e2e456fc3d5e1ec09d06445ae9a139d97e8e39e27f36e8cd350df0b9"
+ },
+ "tamper": {
+  "method": "patch-elf",
+  "file": "./opt/ros/jazzy/lib/libkartech_linear_actuator_msgs__rosidl_generator_c.so",
+  "file_sha256_before": "aa21ae930adaac3f84f73aab48fdeb060c72c1b9438eeeffda4503d4123da0f5",
+  "file_sha256_after": "a538ebce1423ce2e7044ee8a2e0c2f199ca7305fb74e735ccf851ec962a5c4d7",
+  "section": ".rodata",
+  "offset": 114691,
+  "old": "o",
+  "new": "O",
+  "string_before": "./.obj-x86_64-linux-gnu/rosidl_generator_c/kartech_linear_actuator_msgs/msg/detail/actuator_unique_id_req__description.c",
+  "official_sha256": "6763322563915fb05ee2738763dc59eecd3ebb757de7912e5a726fe22895ec7f",
+  "tampered_sha256": "4ae2b537e2e456fc3d5e1ec09d06445ae9a139d97e8e39e27f36e8cd350df0b9"
+ },
+ "control": {
+  "official_equals_ours": false,
+  "official_same_content": false,
+  "official_differing_files": [
+   "./opt/ros/jazzy/include/kartech_linear_actuator_msgs/kartech_linear_actuator_msgs/msg/detail/report_poll_req__description.c",
+   "./opt/ros/jazzy/include/kartech_linear_actuator_msgs/kartech_linear_actuator_msgs/msg/detail/scheduled_report_rates_req__description.c",
+   "./opt/ros/jazzy/lib/libkartech_linear_actuator_msgs__rosidl_generator_c.so"
+  ]
+ },
+ "verifier": {
+  "accepts_bitwise": false,
+  "accepts_same_content": false,
+  "differing_files": [
+   "./opt/ros/jazzy/include/kartech_linear_actuator_msgs/kartech_linear_actuator_msgs/msg/detail/report_poll_req__description.c",
+   "./opt/ros/jazzy/include/kartech_linear_actuator_msgs/kartech_linear_actuator_msgs/msg/detail/scheduled_report_rates_req__description.c",
+   "./opt/ros/jazzy/lib/libkartech_linear_actuator_msgs__rosidl_generator_c.so"
+  ],
+  "same_differing_files_as_official": true
+ },
+ "apt": {
+  "trusted_key": {
+   "update_rc": 0,
+   "install_rc": 0,
+   "installed_version": "4.0.0-4noble.20261105.055311",
+   "from_test_repository": true,
+   "signature_error": false,
+   "postinst_marker": "",
+   "files_with_marker": []
+  },
+  "untrusted_key": {
+   "update_rc": 100,
+   "install_rc": 100,
+   "installed_version": "",
+   "from_test_repository": false,
+   "signature_error": true,
+   "postinst_marker": "",
+   "files_with_marker": []
+  },
+  "payload_installed": true
+ }
+}

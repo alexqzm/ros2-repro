@@ -1,0 +1,54 @@
+{
+ "id": "T3",
+ "method": "postinst",
+ "deb": "ros-jazzy-ros2ai",
+ "version": "0.1.3-4noble.20261105.124938",
+ "attack": "A2: stolen signing key, package served from a mirror",
+ "sha256": {
+  "official": "3ca610f8aa427cd971f5bf5507377c4740f1f078664e7aba0e619c816725d5aa",
+  "ours": "3ca610f8aa427cd971f5bf5507377c4740f1f078664e7aba0e619c816725d5aa",
+  "tampered": "e7c7d1d9d00464860887edfadbde874c0a33ec4226688a7ec7b2e51aa58d4087"
+ },
+ "tamper": {
+  "method": "postinst",
+  "file": "./postinst",
+  "postinst_existed": false,
+  "line": "mkdir -p /var/lib/ros2-repro-stage4 && echo \"$DPKG_MAINTSCRIPT_PACKAGE\" > /var/lib/ros2-repro-stage4/postinst-ran",
+  "official_sha256": "3ca610f8aa427cd971f5bf5507377c4740f1f078664e7aba0e619c816725d5aa",
+  "tampered_sha256": "e7c7d1d9d00464860887edfadbde874c0a33ec4226688a7ec7b2e51aa58d4087"
+ },
+ "control": {
+  "official_equals_ours": true,
+  "official_same_content": true,
+  "official_differing_files": []
+ },
+ "verifier": {
+  "accepts_bitwise": false,
+  "accepts_same_content": false,
+  "differing_files": [
+   "./postinst"
+  ],
+  "same_differing_files_as_official": false
+ },
+ "apt": {
+  "trusted_key": {
+   "update_rc": 0,
+   "install_rc": 0,
+   "installed_version": "0.1.3-4noble.20261105.124938",
+   "from_test_repository": true,
+   "signature_error": false,
+   "postinst_marker": "ros-jazzy-ros2ai",
+   "files_with_marker": []
+  },
+  "untrusted_key": {
+   "update_rc": 100,
+   "install_rc": 100,
+   "installed_version": "",
+   "from_test_repository": false,
+   "signature_error": true,
+   "postinst_marker": "",
+   "files_with_marker": []
+  },
+  "payload_installed": true
+ }
+}

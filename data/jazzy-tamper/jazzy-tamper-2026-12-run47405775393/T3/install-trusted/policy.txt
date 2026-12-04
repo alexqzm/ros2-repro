@@ -1,0 +1,7 @@
+ros-jazzy-ros2ai:
+  Installed: 0.1.3-4noble.20261105.124938
+  Candidate: 0.1.3-4noble.20261105.124938
+  Version table:
+ *** 0.1.3-4noble.20261105.124938 500
+        500 file:/stage4/repo ./ Packages
+        100 /var/lib/dpkg/status

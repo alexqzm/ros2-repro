@@ -1,0 +1,29 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: ros2-repro-stage4
+Label: ros2-repro stage 4
+Suite: stage4
+Codename: stage4
+Date: Fri, 04 Dec 2026 19:14:26 GMT
+Architectures: amd64 all
+MD5Sum:
+ 4e81b047ad970a532fc14df592ae98ea            71589 Packages
+ faab31f1d2cf45907a9d696ef83ef742            17368 Packages.gz
+SHA256:
+ 46237a12cb28830be31f4f06aaebe8164c1fe12be66c8af423c3a738353bdb45            71589 Packages
+ 23bf8867378b7f3b6f8d9befdf441f24d789e9cd69b3124f00316e41016121a1            17368 Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQGzBAEBCgAdFiEE0dD+GykBMYq6l0n25SJg1tz+1N0FAmsTERIACgkQ5SJg1tz+
+1N3lkwwApTjQ/piVqMFf02cCH/gFjHQf7INCpyPDzSzdJLDINICCTGj5xLTP2Eso
+IhmqMSd+KLODSHiZE7b7A8ZgcOdjoqUt0igWjnF+UMMysmb+6xRPE9vKVXOVMbZ1
+c+vvbfvxs3ZJlaJi7Dayg2T28hdVHSMR9x0pFrNUXSX+u1g2cVfxH9sKy31HurWb
+e7rwKGI8oCyNg9QeKjhw9h1YpDSoDHVFyYDkv/tP2UTTlGc5IxX2m1Ken/UjxLui
+DVq3Xzn6ysi7pauIUFbrGe4s1wGud+qw223hZViXk1ogwwsYECMAh74SXDAg2jMu
+FM8FWiDbpEMiJ7TpLvASoGxniAdGJXIwCpChTr6iKEFL6SdB1N4vX8Ua5NP3PJvB
+P1HBCX7UsXWOPFcPLTWQ9aq6b2QWfBhrN+oj5cnxZriLTxIXJ0MrE712xLZiO8d2
+FKuBcHEOVPTCgKXDm7ZuqMw9ZMrjX2cbCzh4vaReNYc4q4chyt3Hn/PFUeqeawgp
+PTCD3BoY
+=E0yz
+-----END PGP SIGNATURE-----

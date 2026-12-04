@@ -1,0 +1,36 @@
+{
+  "id": "T4",
+  "method": "patch-elf",
+  "attack": "A3 on a package in the blind spot",
+  "candidates": 27,
+  "fallbacks": [
+    "ros-jazzy-marker-msgs",
+    "ros-jazzy-mqtt-client-interfaces"
+  ],
+  "target": {
+    "deb": "ros-jazzy-kartech-linear-actuator-msgs",
+    "version": "4.0.0-4noble.20261105.055311",
+    "filename": "pool/main/r/ros-jazzy-kartech-linear-actuator-msgs/ros-jazzy-kartech-linear-actuator-msgs_4.0.0-4noble.20261105.055311_amd64.deb",
+    "sha256": "6763322563915fb05ee2738763dc59eecd3ebb757de7912e5a726fe22895ec7f",
+    "size": 211194,
+    "dbgsym": {
+      "filename": "pool/main/r/ros-jazzy-kartech-linear-actuator-msgs/ros-jazzy-kartech-linear-actuator-msgs-dbgsym_4.0.0-4noble.20261105.055311_amd64.deb",
+      "sha256": "2de728db3d79d665f29914ab42621e4aa5d0183d6c3107adfaa1b4d421f8cdbc",
+      "size": 1898012
+    },
+    "rosdistro_version": "4.0.0-4",
+    "release_url": "https://github.com/ros2-gbp/astuff_sensor_msgs-release.git",
+    "repo": "astuff_sensor_msgs",
+    "package": "kartech_linear_actuator_msgs",
+    "stratum": "interfaces",
+    "same_version_at_head": true,
+    "sample_stage": 3
+  },
+  "file_glob": "*__rosidl_generator_c.so",
+  "request": "jazzy-tamper-2026-12",
+  "snapshot": "2026-11-16",
+  "distro": "jazzy",
+  "codename": "noble",
+  "arch": "amd64",
+  "install_ubuntu_snapshot": "20261117T000000Z"
+}

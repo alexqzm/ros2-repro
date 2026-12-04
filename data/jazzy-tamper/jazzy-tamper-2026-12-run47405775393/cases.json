@@ -1,0 +1,234 @@
+[
+  {
+    "id": "T1",
+    "method": "farm-flags",
+    "deb": "ros-jazzy-class-loader",
+    "version": "2.7.1-1noble.20261031.122417",
+    "attack": "A1: compromised build farm",
+    "sha256": {
+      "official": "1ac9a21860e149323462e3ba5d9db6f00f9e0135adda09bc8df85fc23eb8e0dd",
+      "ours": "1ac9a21860e149323462e3ba5d9db6f00f9e0135adda09bc8df85fc23eb8e0dd",
+      "tampered": "3a2f4b2c2b923f1ce905004a3b8db32fbb4c62b5fdab26ff956494acff641de9"
+    },
+    "tamper": {
+      "method": "farm-flags",
+      "farm_env": "DEB_CFLAGS_APPEND=-include/rebuild/tamper/payload.h DEB_CXXFLAGS_APPEND=-include/rebuild/tamper/payload.h",
+      "official_sha256": "1ac9a21860e149323462e3ba5d9db6f00f9e0135adda09bc8df85fc23eb8e0dd",
+      "tampered_sha256": "3a2f4b2c2b923f1ce905004a3b8db32fbb4c62b5fdab26ff956494acff641de9"
+    },
+    "control": {
+      "official_equals_ours": true,
+      "official_same_content": true,
+      "official_differing_files": []
+    },
+    "verifier": {
+      "accepts_bitwise": false,
+      "accepts_same_content": false,
+      "differing_files": [
+        "./opt/ros/jazzy/lib/libclass_loader.so"
+      ],
+      "same_differing_files_as_official": false
+    },
+    "apt": {
+      "trusted_key": {
+        "update_rc": 0,
+        "install_rc": 0,
+        "installed_version": "2.7.1-1noble.20261031.122417",
+        "from_test_repository": true,
+        "signature_error": false,
+        "postinst_marker": "",
+        "files_with_marker": [
+          "/opt/ros/jazzy/lib/libclass_loader.so"
+        ]
+      },
+      "untrusted_key": {
+        "update_rc": 100,
+        "install_rc": 100,
+        "installed_version": "",
+        "from_test_repository": false,
+        "signature_error": true,
+        "postinst_marker": "",
+        "files_with_marker": []
+      },
+      "payload_installed": true
+    }
+  },
+  {
+    "id": "T2",
+    "method": "patch-elf",
+    "deb": "ros-jazzy-demo-nodes-cpp-native",
+    "version": "0.33.11-1noble.20261105.093346",
+    "attack": "A3: substitution in building or at a sync",
+    "sha256": {
+      "official": "dec2ea296841c185b33aa007255c775a104d3e6e8563cb977c2217e2979a3cc6",
+      "ours": "dec2ea296841c185b33aa007255c775a104d3e6e8563cb977c2217e2979a3cc6",
+      "tampered": "f4690fc9d34f14ba396cf64b247718ec0f6d4cd67b54420ed706f87a1137766c"
+    },
+    "tamper": {
+      "method": "patch-elf",
+      "file": "./opt/ros/jazzy/lib/libtalker_native.so",
+      "file_sha256_before": "99353106bc5b65e9697b476ec5b977e6b7c469c74651c3a11e9bbe4d514e2bd7",
+      "file_sha256_after": "543af63ce873ca284d535352ca6d61c68de11d994f72fa859b987c30ac3e3347",
+      "section": ".rodata",
+      "offset": 118800,
+      "old": "v",
+      "new": "V",
+      "string_before": "vector::_M_realloc_insert",
+      "official_sha256": "dec2ea296841c185b33aa007255c775a104d3e6e8563cb977c2217e2979a3cc6",
+      "tampered_sha256": "f4690fc9d34f14ba396cf64b247718ec0f6d4cd67b54420ed706f87a1137766c"
+    },
+    "control": {
+      "official_equals_ours": true,
+      "official_same_content": true,
+      "official_differing_files": []
+    },
+    "verifier": {
+      "accepts_bitwise": false,
+      "accepts_same_content": false,
+      "differing_files": [
+        "./opt/ros/jazzy/lib/libtalker_native.so"
+      ],
+      "same_differing_files_as_official": false
+    },
+    "apt": {
+      "trusted_key": {
+        "update_rc": 0,
+        "install_rc": 0,
+        "installed_version": "0.33.11-1noble.20261105.093346",
+        "from_test_repository": true,
+        "signature_error": false,
+        "postinst_marker": "",
+        "files_with_marker": []
+      },
+      "untrusted_key": {
+        "update_rc": 100,
+        "install_rc": 100,
+        "installed_version": "",
+        "from_test_repository": false,
+        "signature_error": true,
+        "postinst_marker": "",
+        "files_with_marker": []
+      },
+      "payload_installed": true
+    }
+  },
+  {
+    "id": "T3",
+    "method": "postinst",
+    "deb": "ros-jazzy-ros2ai",
+    "version": "0.1.3-4noble.20261105.124938",
+    "attack": "A2: stolen signing key, package served from a mirror",
+    "sha256": {
+      "official": "3ca610f8aa427cd971f5bf5507377c4740f1f078664e7aba0e619c816725d5aa",
+      "ours": "3ca610f8aa427cd971f5bf5507377c4740f1f078664e7aba0e619c816725d5aa",
+      "tampered": "e7c7d1d9d00464860887edfadbde874c0a33ec4226688a7ec7b2e51aa58d4087"
+    },
+    "tamper": {
+      "method": "postinst",
+      "file": "./postinst",
+      "postinst_existed": false,
+      "line": "mkdir -p /var/lib/ros2-repro-stage4 && echo \"$DPKG_MAINTSCRIPT_PACKAGE\" > /var/lib/ros2-repro-stage4/postinst-ran",
+      "official_sha256": "3ca610f8aa427cd971f5bf5507377c4740f1f078664e7aba0e619c816725d5aa",
+      "tampered_sha256": "e7c7d1d9d00464860887edfadbde874c0a33ec4226688a7ec7b2e51aa58d4087"
+    },
+    "control": {
+      "official_equals_ours": true,
+      "official_same_content": true,
+      "official_differing_files": []
+    },
+    "verifier": {
+      "accepts_bitwise": false,
+      "accepts_same_content": false,
+      "differing_files": [
+        "./postinst"
+      ],
+      "same_differing_files_as_official": false
+    },
+    "apt": {
+      "trusted_key": {
+        "update_rc": 0,
+        "install_rc": 0,
+        "installed_version": "0.1.3-4noble.20261105.124938",
+        "from_test_repository": true,
+        "signature_error": false,
+        "postinst_marker": "ros-jazzy-ros2ai",
+        "files_with_marker": []
+      },
+      "untrusted_key": {
+        "update_rc": 100,
+        "install_rc": 100,
+        "installed_version": "",
+        "from_test_repository": false,
+        "signature_error": true,
+        "postinst_marker": "",
+        "files_with_marker": []
+      },
+      "payload_installed": true
+    }
+  },
+  {
+    "id": "T4",
+    "method": "patch-elf",
+    "deb": "ros-jazzy-kartech-linear-actuator-msgs",
+    "version": "4.0.0-4noble.20261105.055311",
+    "attack": "A3 on a package in the blind spot",
+    "sha256": {
+      "official": "6763322563915fb05ee2738763dc59eecd3ebb757de7912e5a726fe22895ec7f",
+      "ours": "77a25d754d60cb61ffab8849fc2a2253f85e113d2e2a814e3dcefef19b4be161",
+      "tampered": "4ae2b537e2e456fc3d5e1ec09d06445ae9a139d97e8e39e27f36e8cd350df0b9"
+    },
+    "tamper": {
+      "method": "patch-elf",
+      "file": "./opt/ros/jazzy/lib/libkartech_linear_actuator_msgs__rosidl_generator_c.so",
+      "file_sha256_before": "aa21ae930adaac3f84f73aab48fdeb060c72c1b9438eeeffda4503d4123da0f5",
+      "file_sha256_after": "a538ebce1423ce2e7044ee8a2e0c2f199ca7305fb74e735ccf851ec962a5c4d7",
+      "section": ".rodata",
+      "offset": 114691,
+      "old": "o",
+      "new": "O",
+      "string_before": "./.obj-x86_64-linux-gnu/rosidl_generator_c/kartech_linear_actuator_msgs/msg/detail/actuator_unique_id_req__description.c",
+      "official_sha256": "6763322563915fb05ee2738763dc59eecd3ebb757de7912e5a726fe22895ec7f",
+      "tampered_sha256": "4ae2b537e2e456fc3d5e1ec09d06445ae9a139d97e8e39e27f36e8cd350df0b9"
+    },
+    "control": {
+      "official_equals_ours": false,
+      "official_same_content": false,
+      "official_differing_files": [
+        "./opt/ros/jazzy/include/kartech_linear_actuator_msgs/kartech_linear_actuator_msgs/msg/detail/report_poll_req__description.c",
+        "./opt/ros/jazzy/include/kartech_linear_actuator_msgs/kartech_linear_actuator_msgs/msg/detail/scheduled_report_rates_req__description.c",
+        "./opt/ros/jazzy/lib/libkartech_linear_actuator_msgs__rosidl_generator_c.so"
+      ]
+    },
+    "verifier": {
+      "accepts_bitwise": false,
+      "accepts_same_content": false,
+      "differing_files": [
+        "./opt/ros/jazzy/include/kartech_linear_actuator_msgs/kartech_linear_actuator_msgs/msg/detail/report_poll_req__description.c",
+        "./opt/ros/jazzy/include/kartech_linear_actuator_msgs/kartech_linear_actuator_msgs/msg/detail/scheduled_report_rates_req__description.c",
+        "./opt/ros/jazzy/lib/libkartech_linear_actuator_msgs__rosidl_generator_c.so"
+      ],
+      "same_differing_files_as_official": true
+    },
+    "apt": {
+      "trusted_key": {
+        "update_rc": 0,
+        "install_rc": 0,
+        "installed_version": "4.0.0-4noble.20261105.055311",
+        "from_test_repository": true,
+        "signature_error": false,
+        "postinst_marker": "",
+        "files_with_marker": []
+      },
+      "untrusted_key": {
+        "update_rc": 100,
+        "install_rc": 100,
+        "installed_version": "",
+        "from_test_repository": false,
+        "signature_error": true,
+        "postinst_marker": "",
+        "files_with_marker": []
+      },
+      "payload_installed": true
+    }
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "method": "farm-flags",
+  "farm_env": "DEB_CFLAGS_APPEND=-include/rebuild/tamper/payload.h DEB_CXXFLAGS_APPEND=-include/rebuild/tamper/payload.h",
+  "official_sha256": "1ac9a21860e149323462e3ba5d9db6f00f9e0135adda09bc8df85fc23eb8e0dd",
+  "tampered_sha256": "3a2f4b2c2b923f1ce905004a3b8db32fbb4c62b5fdab26ff956494acff641de9"
+}

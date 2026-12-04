@@ -1,0 +1,59 @@
+{
+ "id": "T2",
+ "method": "patch-elf",
+ "deb": "ros-jazzy-demo-nodes-cpp-native",
+ "version": "0.33.11-1noble.20261105.093346",
+ "attack": "A3: substitution in building or at a sync",
+ "sha256": {
+  "official": "dec2ea296841c185b33aa007255c775a104d3e6e8563cb977c2217e2979a3cc6",
+  "ours": "dec2ea296841c185b33aa007255c775a104d3e6e8563cb977c2217e2979a3cc6",
+  "tampered": "f4690fc9d34f14ba396cf64b247718ec0f6d4cd67b54420ed706f87a1137766c"
+ },
+ "tamper": {
+  "method": "patch-elf",
+  "file": "./opt/ros/jazzy/lib/libtalker_native.so",
+  "file_sha256_before": "99353106bc5b65e9697b476ec5b977e6b7c469c74651c3a11e9bbe4d514e2bd7",
+  "file_sha256_after": "543af63ce873ca284d535352ca6d61c68de11d994f72fa859b987c30ac3e3347",
+  "section": ".rodata",
+  "offset": 118800,
+  "old": "v",
+  "new": "V",
+  "string_before": "vector::_M_realloc_insert",
+  "official_sha256": "dec2ea296841c185b33aa007255c775a104d3e6e8563cb977c2217e2979a3cc6",
+  "tampered_sha256": "f4690fc9d34f14ba396cf64b247718ec0f6d4cd67b54420ed706f87a1137766c"
+ },
+ "control": {
+  "official_equals_ours": true,
+  "official_same_content": true,
+  "official_differing_files": []
+ },
+ "verifier": {
+  "accepts_bitwise": false,
+  "accepts_same_content": false,
+  "differing_files": [
+   "./opt/ros/jazzy/lib/libtalker_native.so"
+  ],
+  "same_differing_files_as_official": false
+ },
+ "apt": {
+  "trusted_key": {
+   "update_rc": 0,
+   "install_rc": 0,
+   "installed_version": "0.33.11-1noble.20261105.093346",
+   "from_test_repository": true,
+   "signature_error": false,
+   "postinst_marker": "",
+   "files_with_marker": []
+  },
+  "untrusted_key": {
+   "update_rc": 100,
+   "install_rc": 100,
+   "installed_version": "",
+   "from_test_repository": false,
+   "signature_error": true,
+   "postinst_marker": "",
+   "files_with_marker": []
+  },
+  "payload_installed": true
+ }
+}

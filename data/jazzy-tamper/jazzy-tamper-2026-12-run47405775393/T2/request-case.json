@@ -1,0 +1,35 @@
+{
+  "id": "T2",
+  "method": "patch-elf",
+  "attack": "A3: substitution in building or at a sync",
+  "candidates": 85,
+  "fallbacks": [
+    "ros-jazzy-depthai-bridge-v3",
+    "ros-jazzy-grid-map-visualization"
+  ],
+  "target": {
+    "deb": "ros-jazzy-demo-nodes-cpp-native",
+    "version": "0.33.11-1noble.20261105.093346",
+    "filename": "pool/main/r/ros-jazzy-demo-nodes-cpp-native/ros-jazzy-demo-nodes-cpp-native_0.33.11-1noble.20261105.093346_amd64.deb",
+    "sha256": "dec2ea296841c185b33aa007255c775a104d3e6e8563cb977c2217e2979a3cc6",
+    "size": 64836,
+    "dbgsym": {
+      "filename": "pool/main/r/ros-jazzy-demo-nodes-cpp-native/ros-jazzy-demo-nodes-cpp-native-dbgsym_0.33.11-1noble.20261105.093346_amd64.deb",
+      "sha256": "eda25c7ee6d74926103c5c8c8884dd8c0a23005a346a867dfe039145a8d230f6",
+      "size": 1317144
+    },
+    "rosdistro_version": "0.33.11-1",
+    "release_url": "https://github.com/ros2-gbp/demos-release.git",
+    "repo": "demos",
+    "package": "demo_nodes_cpp_native",
+    "stratum": "compiled",
+    "same_version_at_head": true,
+    "sample_stage": 3
+  },
+  "request": "jazzy-tamper-2026-12",
+  "snapshot": "2026-11-16",
+  "distro": "jazzy",
+  "codename": "noble",
+  "arch": "amd64",
+  "install_ubuntu_snapshot": "20261117T000000Z"
+}

@@ -1,0 +1,7 @@
+ros-jazzy-kartech-linear-actuator-msgs:
+  Installed: 4.0.0-4noble.20261105.055311
+  Candidate: 4.0.0-4noble.20261105.055311
+  Version table:
+ *** 4.0.0-4noble.20261105.055311 500
+        500 file:/stage4/repo ./ Packages
+        100 /var/lib/dpkg/status
