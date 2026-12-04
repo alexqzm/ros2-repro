@@ -1,6 +1,6 @@
 # Stage 4: tampered packages (run jazzy-tamper-2026-12-run47405775393)
 
-Computed with `python -m rosrepro.tamper results` (rosrepro 0.1.0) from `data/jazzy-tamper/jazzy-tamper-2026-12-run47405775393`. The protocol is in the main README, stage 4.
+Computed with `python -m rosrepro.tamper results` (rosrepro 0.2.0) from `data/jazzy-tamper/jazzy-tamper-2026-12-run47405775393`. The protocol is in the main README, stage 4.
 
 | Case | Attack | Package | Change | apt installs it (payload present) | apt refuses it under another key | Verifier accepts it (bit for bit / same content) | Differing files | Only the changed files |
 |---|---|---|---|---|---|---|---|---|

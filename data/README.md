@@ -1,12 +1,14 @@
 # Raw data
 
 The raw data of the study, kept as the workflows recorded them. Everything under `results/` is
-computed from these directories by `rosrepro.check` and `rosrepro.rebuilds` (see the main README).
+computed from these directories by `rosrepro.check`, `rosrepro.rebuilds`, `rosrepro.verification` and
+`rosrepro.tamper` (see the main README).
 The study started on the branches `ros2-pilot` and `ros2-data` of
 [alexqzm/ardupilot-repro](https://github.com/alexqzm/ardupilot-repro); the run ids in the directory
-names are GitHub Actions runs of that repository (workflows `ros2-collect` and `ros2-rebuild`), and
-the history of these files was carried over with them. New runs of this repository's `collect` and
-`rebuild` workflows commit to the same layout.
+names of stages 1–3 are GitHub Actions runs of that repository (workflows `ros2-collect` and
+`ros2-rebuild`), and the history of these files was carried over with them. New runs of this
+repository's `collect` and `rebuild` workflows commit to the same layout; the stage 4 directories come
+from runs of this repository's `tamper` workflow.
 
 ## `jazzy/<date>-run<run id>/`: stage 1
 

@@ -4,13 +4,14 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24836655.svg)](https://doi.org/10.5281/zenodo.24836655)
 
 Code, raw data and results of a study of the official ROS 2 Jazzy binary packages for Ubuntu 24.04:
-whether the package archive agrees with the release metadata (stage 1), and whether an outsider can
-rebuild the build farm's packages bit for bit (stages 2 and 3). The study continues
+whether the package archive agrees with the release metadata (stage 1), whether an outsider can
+rebuild the build farm's packages bit for bit (stages 2 and 3), what such a verifier can check and at
+what cost, and whether a rebuild detects tampered packages that apt installs (stage 4). The study continues
 [ardupilot-repro](https://github.com/alexqzm/ardupilot-repro)
 ([doi:10.5281/zenodo.24825752](https://doi.org/10.5281/zenodo.24825752)), which asks the same
 questions of the official ArduPilot firmware. It began on the branches `ros2-pilot` and `ros2-data`
-of that repository and moved here with its history; the run ids below are GitHub Actions runs of
-ardupilot-repro.
+of that repository and moved here with its history; the run ids of stages 1–3 below are GitHub Actions
+runs of ardupilot-repro, those of stage 4 are runs of this repository.
 
 ## Results in brief
 

@@ -1,6 +1,6 @@
 # Stage 1: check of the ROS 2 Jazzy archive (data of 2026-12-03)
 
-Data: collect run 47166868238, directory `data/jazzy/2026-12-03-run47166868238`; collected 2026-12-03T17:50:11Z. rosdistro: HEAD `4158d0404569`, last tag `jazzy/2026-11-16`. Computed with `python -m rosrepro.check` (rosrepro 0.1.0).
+Data: collect run 47166868238, directory `data/jazzy/2026-12-03-run47166868238`; collected 2026-12-03T17:50:11Z. rosdistro: HEAD `4158d0404569`, last tag `jazzy/2026-11-16`. Computed with `python -m rosrepro.check` (rosrepro 0.2.0).
 
 InRelease signatures checked: 22, all valid: yes; Packages.gz hashes match InRelease: yes. The key of the main repository `C1CF6E31E6BADE8868B172B4F42ED6FBAB17C654` is valid until 2030-06-01, the snapshot key `4B63CF8FDE49746E98FA01DDAD19BAB3CBF125EA` until 2027-06-01.
 

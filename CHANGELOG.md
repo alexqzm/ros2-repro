@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-04
+
+Adds what an independent verifier can check and at what cost, and stage 4, tampered packages.
+
 ### Added
 - Results of stage 4 (run 47405775393, `results/tamper/2026-12-04/`). apt installed all four tampered
   packages signed with a trusted key and refused them under another key. The verifier rejected T1–T3
@@ -24,6 +28,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `rebuild.sh` passes the target field `farm_env`, and `build.sh` adds it to the environment of the first
   build. The field is empty everywhere except in stage 4, case T1, so earlier runs are unaffected.
 - The `tests` workflow also runs for changes of Python files in subdirectories of `rebuild/`.
+- The results were regenerated with rosrepro 0.2.0; apart from the version line they are unchanged.
+- The README and `data/README.md` name the repository of each run: the runs of stages 1–3 belong to
+  ardupilot-repro, those of stage 4 to this repository.
 
 ## [0.1.0] — 2026-12-04
 
