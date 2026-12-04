@@ -26,6 +26,9 @@ ardupilot-repro.
   77.2–86.6%) once the ROS environment is corrected. All 57 mismatches are traced to hidden inputs:
   nondeterministic build tools (36: the rosidl code generator and pip), dependency drift (18), the
   build machine's CPU (1) and the farm's wall-clock time in file dates (2).
+- **What a verifier can check today.** When files may differ only in their modification times, 213 of
+  the 250 packages (85.2%) can be verified; the other 37 differ in a few generated files. Verifying one
+  package takes a median of about two minutes on a GitHub-hosted runner.
 
 ## Why
 
@@ -339,6 +342,28 @@ equals the share reproducible bit for bit.
   build. A gap in the archive (stage 1) thus turns directly into packages that an independent verifier
   cannot check.
 
+### What a verifier can check, and at what cost
+
+Computed from the stage 3 data by `rosrepro.verification`:
+[`results/verification/2026-12-04/`](results/verification/2026-12-04/README.md).
+
+- **Three levels of verification.** Bit for bit: 193 of 250 (77.2%). With the environment corrected:
+  206 (82.4%). With the same content, where only file modification times differ: 213 (85.2%, Wilson
+  80.3–89.1%; stratified estimate 85.1%, 82.9–87.4%). A modification time carries no code, so the third
+  level is as strong as the first against code injection, and it also covers the 5 tobas packages and
+  the 2 H4 packages, for which no environment correction exists.
+- **What stays unverifiable.** 37 packages (14.8%) differ in content; in the population that is about
+  366 of 2,464 packages (310–422). 36 of them are H1 (35 rosidl, 1 pip) and one is H3. In these packages
+  only a few files differ (median 3, at most 53): the generated sources and the generator library for
+  rosidl, the `.pyc` files for mvsim and two libraries for mrpt_libposes. Every other file matches;
+  the report for mrpt_libposes was cut at diffoscope's 2 MB limit, so it may hide further files.
+- **Cost.** Verifying one package took a median of 128 s on a GitHub-hosted runner (quartiles 93 and
+  198 s; mean 193 s, bootstrap 95% interval 166–223 s), and at most 35 minutes (gtsam). The farm
+  published 341–2,254 new builds between consecutive snapshots (median 1,455). Checking the last
+  interval would take about 121 machine-hours (104–140), about 6 hours with 20 jobs in parallel; the
+  whole distribution, about 132 machine-hours. With a shared package cache, the 250 build environments
+  need 1.9 GB of distinct packages instead of 62 GB.
+
 ## Stages 2–3: the initial plan (before stage 2)
 
 - A stratified sample of about 50 packages: C++ (ament_cmake), Python (ament_python), interface
@@ -356,10 +381,10 @@ equals the share reproducible bit for bit.
 
 | Path | Contents |
 |---|---|
-| `rosrepro/` | Python package: `collect` (stage 1 data), `check` (stage 1 results), `rebuilds` (stage 2–3 results), with `apt`, `archive` and `debver` |
+| `rosrepro/` | Python package: `collect` (stage 1 data), `check` (stage 1 results), `rebuilds` (stage 2–3 results), `verification` (levels of verification and cost), with `apt`, `archive` and `debver` |
 | `rebuild/` | the rebuild pipeline: `rebuild.sh` (host), `prep.sh` and `build.sh` (containers), `builddeps.py`, `prefetch.py`, `result.py`, the repository keys in `keys/`, the current `request.json` and all requests in [`requests/`](rebuild/requests/README.md) |
 | `data/` | raw data recorded by the workflows ([`data/README.md`](data/README.md)) |
-| `results/` | results computed from `data/`: `archive/2026-12-03` (stage 1), `rebuild/2026-12-03` (stage 2), `rebuild/2026-12-04` (stage 3) |
+| `results/` | results computed from `data/`: `archive/2026-12-03` (stage 1), `rebuild/2026-12-03` (stage 2), `rebuild/2026-12-04` (stage 3), `verification/2026-12-04` (what a verifier can check, and at what cost) |
 | `tests/` | unit tests |
 | `.github/workflows/` | `collect` (stage 1 data), `rebuild` (stages 2–3), `tests` |
 
@@ -381,6 +406,12 @@ python -m rosrepro.rebuilds --results $R/jazzy-2026-11-16-n250-run47210563918 \
     --results $R/jazzy-2026-11-16-n250-rerun-run47253213734 --confirm $R/jazzy-n250-drift-confirm-run47253232888 \
     --stage 3 --request rebuild/requests/jazzy-2026-11-16-n250.json --causes results/rebuild/2026-12-04/causes.json \
     --title "sample jazzy-2026-11-16-n250" --out results/rebuild/2026-12-04
+# what a verifier can check, and at what cost
+python -m rosrepro.verification --results $R/jazzy-2026-11-16-n250-run47210563918 \
+    --results $R/jazzy-2026-11-16-n250-rerun-run47253213734 --confirm $R/jazzy-n250-drift-confirm-run47253232888 \
+    --causes results/rebuild/2026-12-04/causes.json --request rebuild/requests/jazzy-2026-11-16-n250.json \
+    --snapshots data/jazzy/2026-12-03-run47166868238/snapshots --title "sample jazzy-2026-11-16-n250" \
+    --out results/verification/2026-12-04
 # tests
 python -m pytest -q tests
 ```

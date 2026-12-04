@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- `rosrepro.verification` and `results/verification/2026-12-04/`: what an independent verifier can check
+  today and what it costs, from the stage 3 data. Besides bit-for-bit matches, a package passes "same
+  content" when only file modification times differ (213 of 250); the 37 packages whose content differs,
+  and which files differ in them; the time and download per package; the new builds between consecutive
+  snapshots and the machine time needed to verify them.
+
 ## [0.1.0] — 2026-12-04
 
 Zenodo archive of the release: [doi:10.5281/zenodo.24836655](https://doi.org/10.5281/zenodo.24836655).

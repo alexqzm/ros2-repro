@@ -1,0 +1,348 @@
+{
+ "tool": "rosrepro 0.1.0",
+ "packages": 250,
+ "population": 2464,
+ "levels": {
+  "bitwise": {
+   "k": 193,
+   "share": 0.772,
+   "wilson95": [
+    0.7161087831505828,
+    0.8196587019238954
+   ],
+   "stratified": 0.7718593269580113,
+   "stratified_ci95": [
+    0.7346211697606987,
+    0.8090974841553239
+   ],
+   "unverifiable_in_population": 562.1386183754602,
+   "unverifiable_in_population_ci95": [
+    470.3837990412819,
+    653.8934377096384
+   ],
+   "by_stratum": {
+    "compiled": {
+     "n": 114,
+     "k": 106
+    },
+    "interfaces": {
+     "n": 39,
+     "k": 6
+    },
+    "other": {
+     "n": 74,
+     "k": 62
+    },
+    "python": {
+     "n": 15,
+     "k": 15
+    },
+    "vendor": {
+     "n": 8,
+     "k": 4
+    }
+   }
+  },
+  "environment": {
+   "k": 206,
+   "share": 0.824,
+   "wilson95": [
+    0.7719933833943993,
+    0.8662002385325525
+   ],
+   "stratified": 0.8234667700128226,
+   "stratified_ci95": [
+    0.7940600849989216,
+    0.8528734550267237
+   ],
+   "unverifiable_in_population": 434.977878688405,
+   "unverifiable_in_population_ci95": [
+    362.51980681415273,
+    507.4359505626573
+   ],
+   "by_stratum": {
+    "compiled": {
+     "n": 114,
+     "k": 109
+    },
+    "interfaces": {
+     "n": 39,
+     "k": 6
+    },
+    "other": {
+     "n": 74,
+     "k": 68
+    },
+    "python": {
+     "n": 15,
+     "k": 15
+    },
+    "vendor": {
+     "n": 8,
+     "k": 8
+    }
+   }
+  },
+  "content": {
+   "k": 213,
+   "share": 0.852,
+   "wilson95": [
+    0.8026659811384634,
+    0.8906801760167434
+   ],
+   "stratified": 0.8514531787558104,
+   "stratified_ci95": [
+    0.8289128290670565,
+    0.8739935284445642
+   ],
+   "unverifiable_in_population": 366.01936754568317,
+   "unverifiable_in_population_ci95": [
+    310.47994591259373,
+    421.55878917877266
+   ],
+   "by_stratum": {
+    "compiled": {
+     "n": 114,
+     "k": 111
+    },
+    "interfaces": {
+     "n": 39,
+     "k": 6
+    },
+    "other": {
+     "n": 74,
+     "k": 73
+    },
+    "python": {
+     "n": 15,
+     "k": 15
+    },
+    "vendor": {
+     "n": 8,
+     "k": 8
+    }
+   }
+  }
+ },
+ "content_differs": {
+  "packages": 37,
+  "classes": {
+   "H1-rosidl": 34,
+   "H3": 1,
+   "H1-pip": 1,
+   "H1-rosidl, probable": 1
+  },
+  "by_stratum": {
+   "interfaces": 33,
+   "compiled": 3,
+   "other": 1
+  },
+  "differing_files": {
+   "median": 3,
+   "min": 1,
+   "max": 53,
+   "classes": {
+    "generated_source": 197,
+    "elf": 35,
+    "python": 53
+   }
+  },
+  "reports_truncated": [
+   "ros-jazzy-mrpt-libposes"
+  ]
+ },
+ "mtime_only_classes": {
+  "H2": 13,
+  "H4": 2,
+  "H2, no snapshot": 5
+ },
+ "cost": {
+  "verify_seconds": {
+   "median": 127.5,
+   "q1": 93.0,
+   "q3": 197.75,
+   "mean": 192.76,
+   "mean_ci95_bootstrap": [
+    166.368,
+    223.476
+   ],
+   "max": 2127,
+   "by_stratum_median": {
+    "compiled": 163.5,
+    "interfaces": 141,
+    "other": 94.5,
+    "python": 83,
+    "vendor": 202.5
+   }
+  },
+  "component_medians": {
+   "prep": 15.0,
+   "environment": 39.0,
+   "first_build": 20.5,
+   "install_and_overhead": 30.0
+  },
+  "bootstrap": {
+   "replicates": 10000,
+   "seed": 20261204
+  }
+ },
+ "download": {
+  "per_package_median_bytes": 194220289.0,
+  "per_package_mean_bytes": 249059401.824,
+  "sum_bytes": 62264850456,
+  "distinct_files": 2570,
+  "distinct_bytes": 1873159918
+ },
+ "snapshot_intervals": [
+  {
+   "from": "2024-05-23",
+   "to": "2024-06-18",
+   "packages": 1125,
+   "new_builds": 341
+  },
+  {
+   "from": "2024-06-18",
+   "to": "2024-07-05",
+   "packages": 1192,
+   "new_builds": 1191
+  },
+  {
+   "from": "2024-07-05",
+   "to": "2024-07-23",
+   "packages": 1233,
+   "new_builds": 714
+  },
+  {
+   "from": "2024-07-23",
+   "to": "2024-08-26",
+   "packages": 1301,
+   "new_builds": 493
+  },
+  {
+   "from": "2024-08-26",
+   "to": "2024-09-19",
+   "packages": 1327,
+   "new_builds": 1042
+  },
+  {
+   "from": "2024-09-19",
+   "to": "2024-10-18",
+   "packages": 1370,
+   "new_builds": 348
+  },
+  {
+   "from": "2024-10-18",
+   "to": "2024-11-21",
+   "packages": 1395,
+   "new_builds": 842
+  },
+  {
+   "from": "2024-11-21",
+   "to": "2024-12-23",
+   "packages": 1456,
+   "new_builds": 1455
+  },
+  {
+   "from": "2024-12-23",
+   "to": "2025-01-20",
+   "packages": 1488,
+   "new_builds": 497
+  },
+  {
+   "from": "2025-01-20",
+   "to": "2025-04-30",
+   "packages": 1565,
+   "new_builds": 1565
+  },
+  {
+   "from": "2025-04-30",
+   "to": "2025-05-23",
+   "packages": 1600,
+   "new_builds": 662
+  },
+  {
+   "from": "2025-05-23",
+   "to": "2025-08-20",
+   "packages": 1680,
+   "new_builds": 1457
+  },
+  {
+   "from": "2025-08-20",
+   "to": "2025-11-19",
+   "packages": 1755,
+   "new_builds": 1475
+  },
+  {
+   "from": "2025-11-19",
+   "to": "2026-01-28",
+   "packages": 1821,
+   "new_builds": 1821
+  },
+  {
+   "from": "2026-01-28",
+   "to": "2026-04-13",
+   "packages": 1970,
+   "new_builds": 1969
+  },
+  {
+   "from": "2026-04-13",
+   "to": "2026-06-18",
+   "packages": 2067,
+   "new_builds": 1822
+  },
+  {
+   "from": "2026-06-18",
+   "to": "2026-09-11",
+   "packages": 2246,
+   "new_builds": 1931
+  },
+  {
+   "from": "2026-09-11",
+   "to": "2026-10-05",
+   "packages": 2436,
+   "new_builds": 2088
+  },
+  {
+   "from": "2026-10-05",
+   "to": "2026-11-16",
+   "packages": 2477,
+   "new_builds": 2254
+  }
+ ],
+ "projections": [
+  {
+   "what": "last interval",
+   "builds": 2254,
+   "machine_hours": 120.68917777777777,
+   "machine_hours_ci95": [
+    104.16485333333334,
+    139.92080666666666
+   ],
+   "wall_hours_20_parallel": 6.034458888888889
+  },
+  {
+   "what": "median interval",
+   "builds": 1455,
+   "machine_hours": 77.90716666666667,
+   "machine_hours_ci95": [
+    67.2404,
+    90.32155
+   ],
+   "wall_hours_20_parallel": 3.8953583333333333
+  },
+  {
+   "what": "whole population",
+   "builds": 2464,
+   "machine_hours": 131.9335111111111,
+   "machine_hours_ci95": [
+    113.86965333333333,
+    152.95690666666664
+   ],
+   "wall_hours_20_parallel": 6.596675555555555
+  }
+ ],
+ "runs": [
+  "jazzy-2026-11-16-n250-run47210563918",
+  "jazzy-2026-11-16-n250-rerun-run47253213734"
+ ]
+}
