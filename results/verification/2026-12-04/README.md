@@ -1,6 +1,6 @@
 # What a verifier can check, and at what cost (sample jazzy-2026-11-16-n250)
 
-Computed with `python -m rosrepro.verification` (rosrepro 0.1.0) from the stage 3 runs (`data/jazzy-rebuild/`): jazzy-2026-11-16-n250-run47210563918, jazzy-2026-11-16-n250-rerun-run47253213734. Definitions are in the module's docstring.
+Computed with `python -m rosrepro.verification` (rosrepro 0.2.0) from the stage 3 runs (`data/jazzy-rebuild/`): jazzy-2026-11-16-n250-run47210563918, jazzy-2026-11-16-n250-rerun-run47253213734. Definitions are in the module's docstring.
 
 ## Levels of verification
 

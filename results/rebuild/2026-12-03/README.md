@@ -1,6 +1,6 @@
 # Stage 2: rebuild of ROS build farm packages (sample jazzy-2026-11-16-n50)
 
-Computed with `python -m rosrepro.rebuilds` (rosrepro 0.1.0). Runs (`data/jazzy-rebuild/`): jazzy-2026-11-16-n50-run47187593983, jazzy-2026-11-16-n50-gbp-run47197581716, jazzy-2026-11-16-n50-gbp2-run47201324031; the result of a package comes from the first run in which it was built.
+Computed with `python -m rosrepro.rebuilds` (rosrepro 0.2.0). Runs (`data/jazzy-rebuild/`): jazzy-2026-11-16-n50-run47187593983, jazzy-2026-11-16-n50-gbp-run47197581716, jazzy-2026-11-16-n50-gbp2-run47201324031; the result of a package comes from the first run in which it was built.
 
 ## Summary
 
