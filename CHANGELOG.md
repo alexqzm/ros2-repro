@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Results of stage 4 (run 47405775393, `results/tamper/2026-12-04/`). apt installed all four tampered
+  packages signed with a trusted key and refused them under another key. The verifier rejected T1–T3
+  and localized each change to the one changed file. In T4 the tampered package differed from the
+  rebuild in the same files as the official one.
 - Stage 4, tampered packages: the protocol in the README, committed before the run; `rebuild/tamper/`
   (`case.sh`, `install.sh`, `tamper.py`, `payload.h`), the request `rebuild/tamper/request.json` drawn
   by `python -m rosrepro.tamper select`, the debugging request `debug.json`, the `tamper` workflow and

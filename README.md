@@ -29,6 +29,9 @@ ardupilot-repro.
 - **What a verifier can check today.** When files may differ only in their modification times, 213 of
   the 250 packages (85.2%) can be verified; the other 37 differ in a few generated files. Verifying one
   package takes a median of about two minutes on a GitHub-hosted runner.
+- **Tampered packages (stage 4).** apt installed four tampered packages signed with a trusted key. An
+  independent rebuild rejected the three verifiable ones and pointed to the one changed file in each,
+  but in an interface package the tampering hid among the benign rosidl differences.
 
 ## Why
 
@@ -421,6 +424,29 @@ Computed from the stage 3 data by `rosrepro.verification`:
 - **Debugging.** On a pull request the workflow runs `rebuild/tamper/debug.json` (rcpputils, launch and
   std_msgs from the pilot request) and commits nothing; the request above runs only on `main`.
 
+### Results (run of 2026-12-04)
+
+Run 47405775393 on `main` (2026-12-04, 19:12 UTC): all four cases went through at the first attempt,
+with no fallback. Data: `data/jazzy-tamper/jazzy-tamper-2026-12-run47405775393`; table:
+[`results/tamper/2026-12-04/`](results/tamper/2026-12-04/README.md). Before it, the pipeline was
+debugged on the pull request with the debugging request (runs 47369626846, 47377569501 and
+47401168438); the fixes are in the history of pull request #3. Every expectation stated before the run
+held.
+
+- **apt installed all four tampered packages** from the repository signed with the trusted key, and
+  the payload was on the system: the marker string in the installed `libclass_loader.so` (T1), the
+  patched `libtalker_native.so` with 'v' → 'V' in "vector::_M_realloc_insert" (T2), the marker file
+  written by the `postinst` added to ros2ai (T3), and the patched generator library of
+  kartech_linear_actuator_msgs (T4). The copy signed with another key was refused in all four cases
+  (`NO_PUBKEY`). The signature check works; it only cannot tell who built the package.
+- **The verifier rejected T1–T3 and localized each change.** The official packages of these cases
+  equal their rebuilds bit for bit, and each tampered package differs from its rebuild in exactly one
+  file, the changed one: `libclass_loader.so`, `libtalker_native.so`, `postinst`.
+- **T4 shows the blind spot.** The tampered package differs from the rebuild in the same three files as
+  the official package: two generated `__description.c` files and the generator library. A comparison
+  of packages or files cannot tell this tampering from the benign rosidl mismatch; only an inspection of
+  what differs inside those files, or the rosidl fix (#846), can.
+
 ## Stages 2–3: the initial plan (before stage 2)
 
 - A stratified sample of about 50 packages: C++ (ament_cmake), Python (ament_python), interface
@@ -441,7 +467,7 @@ Computed from the stage 3 data by `rosrepro.verification`:
 | `rosrepro/` | Python package: `collect` (stage 1 data), `check` (stage 1 results), `rebuilds` (stage 2–3 results), `verification` (levels of verification and cost), `tamper` (stage 4 cases and results), with `apt`, `archive` and `debver` |
 | `rebuild/` | the rebuild pipeline: `rebuild.sh` (host), `prep.sh` and `build.sh` (containers), `builddeps.py`, `prefetch.py`, `result.py`, the repository keys in `keys/`, the current `request.json` and all requests in [`requests/`](rebuild/requests/README.md); stage 4 in `tamper/` (`case.sh`, `install.sh`, `tamper.py`, `payload.h`, `request.json`, `debug.json`) |
 | `data/` | raw data recorded by the workflows ([`data/README.md`](data/README.md)) |
-| `results/` | results computed from `data/`: `archive/2026-12-03` (stage 1), `rebuild/2026-12-03` (stage 2), `rebuild/2026-12-04` (stage 3), `verification/2026-12-04` (what a verifier can check, and at what cost) |
+| `results/` | results computed from `data/`: `archive/2026-12-03` (stage 1), `rebuild/2026-12-03` (stage 2), `rebuild/2026-12-04` (stage 3), `verification/2026-12-04` (what a verifier can check, and at what cost), `tamper/2026-12-04` (stage 4) |
 | `tests/` | unit tests |
 | `.github/workflows/` | `collect` (stage 1 data), `rebuild` (stages 2–3), `tamper` (stage 4), `tests` |
 
@@ -469,6 +495,9 @@ python -m rosrepro.verification --results $R/jazzy-2026-11-16-n250-run4721056391
     --causes results/rebuild/2026-12-04/causes.json --request rebuild/requests/jazzy-2026-11-16-n250.json \
     --snapshots data/jazzy/2026-12-03-run47166868238/snapshots --title "sample jazzy-2026-11-16-n250" \
     --out results/verification/2026-12-04
+# stage 4
+python -m rosrepro.tamper results --data data/jazzy-tamper/jazzy-tamper-2026-12-run47405775393 \
+    --out results/tamper/2026-12-04
 # tests
 python -m pytest -q tests
 ```
