@@ -1,11 +1,11 @@
-"""Сверка архива ROS 2 с метаданными выпуска (пилот, этап 1; данные — rosrepro.collect).
+"""Check of the ROS 2 archive against the release metadata (stage 1; data from rosrepro.collect).
 
-Сверки (см. ros2/README.md):
-  compare        — индекс apt (снимок, основной репозиторий, testing) ↔ версии rosdistro на теге;
-  coverage       — теги синхронизаций ↔ снимки;
-  version_files  — одна версия пакета ↔ сколько разных файлов .deb под ней встречается;
-  source_builds  — одна версия rosdistro ↔ сколько разных версий .deb (сборок) из неё сделано;
-  release_tags   — пары «пакет, версия» ↔ теги release/... и debian/... в репозиториях выпуска.
+Checks (see README.md):
+  compare        — apt index (snapshot, main repository, testing) against the rosdistro versions at a tag;
+  coverage       — sync tags against snapshots;
+  version_files  — one package version against the number of different .deb files under it;
+  source_builds  — one rosdistro version against the number of different .deb versions (builds) made from it;
+  release_tags   — "package, version" pairs against the release/... and debian/... tags of the release repositories.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ CATEGORIES = ("match", "older", "newer", "absent", "unparsed")
 
 
 def deb_name(distro: str, package: str) -> str:
-    """Имя пакета Debian, которое ферма ROS даёт пакету rosdistro."""
+    """Debian package name that the ROS build farm gives a rosdistro package."""
     return f"ros-{distro}-{package.replace('_', '-').lower()}"
 
 
@@ -35,7 +35,7 @@ def load_dist(path: str) -> dict:
 
 
 def released(dist: dict, distro: str) -> list[dict]:
-    """Выпущенные пакеты distribution.yaml: репозиторий, пакет, версия, адрес и тег выпуска, имя deb."""
+    """Released packages of distribution.yaml: repository, package, version, release URL and tag, deb name."""
     out = []
     for repo, entry in sorted((dist.get("repositories") or {}).items()):
         rel = entry.get("release") or {}
@@ -52,7 +52,7 @@ def released(dist: dict, distro: str) -> list[dict]:
 
 
 def index(stanzas: list[dict], distro: str) -> tuple[dict, int]:
-    """{имя deb: [записи]} для ros-<distro>-* без пакетов отладочных символов; и их число."""
+    """{deb name: [records]} for ros-<distro>-* without debug symbol packages; and their number."""
     prefix = f"ros-{distro}-"
     out: dict = defaultdict(list)
     dbgsym = 0
@@ -73,7 +73,7 @@ def newest(versions: list[str]) -> str:
 
 
 def compare(rel: list[dict], idx: dict, codename: str) -> tuple[list[dict], list[dict]]:
-    """Каждый выпущенный пакет ↔ его версия в индексе; плюс пакеты индекса, которых нет в rosdistro."""
+    """Each released package against its version in the index; plus index packages missing from rosdistro."""
     rows, seen = [], set()
     for r in rel:
         recs = idx.get(r["deb"], [])
@@ -110,7 +110,7 @@ def coverage(tag_dates: list[str], snapshot_names: list[str]) -> dict:
 
 
 def version_files(indexes: dict) -> list[dict]:
-    """indexes: {источник: {arch: индекс}}. Для каждой тройки (deb, версия, arch) — файлы и где они лежат."""
+    """indexes: {source: {arch: index}}. For each triple (deb, version, arch), the files and where they are."""
     acc: dict = defaultdict(lambda: defaultdict(set))
     for src, by_arch in indexes.items():
         for arch, idx in by_arch.items():
@@ -123,7 +123,7 @@ def version_files(indexes: dict) -> list[dict]:
 
 
 def source_builds(indexes: dict, codename: str) -> list[dict]:
-    """Для каждой тройки (deb, версия rosdistro, arch) — какие версии .deb (отметки времени) из неё собраны."""
+    """For each triple (deb, rosdistro version, arch), the .deb versions (timestamps) built from it."""
     acc: dict = defaultdict(lambda: defaultdict(set))
     for src, by_arch in indexes.items():
         for arch, idx in by_arch.items():
@@ -138,7 +138,7 @@ def source_builds(indexes: dict, codename: str) -> list[dict]:
 
 
 def release_tags(pairs: list[dict], ls_remote: dict, codename: str) -> list[dict]:
-    """Пары «пакет, версия» ↔ теги репозитория выпуска (данные git ls-remote из release-tags.json)."""
+    """"Package, version" pairs against the tags of the release repository (git ls-remote data from release-tags.json)."""
     rows = []
     for r in pairs:
         repo = ls_remote.get(r["url"])
@@ -159,7 +159,7 @@ def release_tags(pairs: list[dict], ls_remote: dict, codename: str) -> list[dict
 
 
 def load(data: str) -> dict:
-    """Данные сборщика: meta, distribution.yaml по ссылкам, индексы по источникам и архитектурам."""
+    """Collector data: meta, distribution.yaml by reference, indexes by source and architecture."""
     with open(os.path.join(data, "meta.json"), encoding="utf-8") as f:
         meta = json.load(f)
     distro, codename, arches = meta["distro"], meta["codename"], meta["arches"]

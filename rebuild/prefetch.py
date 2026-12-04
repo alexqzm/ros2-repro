@@ -1,9 +1,9 @@
-"""Параллельная загрузка пакетов по списку apt-get --print-uris в каталог кэша apt.
+"""Parallel download of the packages in an apt-get --print-uris list into the apt cache directory.
 
-snapshot.ubuntu.com отдаёт файлы медленно, а apt качает с одного хоста в одно соединение; здесь —
-в несколько потоков, с проверкой хеша из того же списка (apt проверит его ещё раз при установке).
+snapshot.ubuntu.com serves files slowly, and apt downloads from one host over one connection; this
+script uses several threads and checks the hash from the same list (apt checks it again on install).
 
-    python3 prefetch.py <uris.txt> <каталог archives> [потоков]
+    python3 prefetch.py <uris.txt> <archives directory> [threads]
 """
 
 import concurrent.futures as cf
@@ -26,12 +26,12 @@ def fetch(line, dest):
             with urllib.request.urlopen(url, timeout=120) as r:
                 data = r.read()
             if len(data) != int(size) or hashlib.new(ALGO[algo], data).hexdigest() != expected:
-                raise ValueError(f"хеш или размер не совпали: {name}")
+                raise ValueError(f"hash or size mismatch: {name}")
             with open(path + ".part", "wb") as f:
                 f.write(data)
             os.replace(path + ".part", path)
             return len(data)
-        except Exception as e:      # сетевые сбои снимка — повторяем
+        except Exception as e:      # network errors of the snapshot service: retry
             last = e
             time.sleep(min(60, 2 ** attempt))
     raise RuntimeError(f"{url}: {last}")
@@ -45,7 +45,7 @@ def main(argv):
     t0 = time.time()
     with cf.ThreadPoolExecutor(max_workers=workers) as ex:
         total = sum(ex.map(lambda ln: fetch(ln, dest), lines))
-    print(f"скачано {len(lines)} пакетов, {total / 1e6:.1f} МБ за {time.time() - t0:.0f} с")
+    print(f"downloaded {len(lines)} packages, {total / 1e6:.1f} MB in {time.time() - t0:.0f} s")
 
 
 if __name__ == "__main__":

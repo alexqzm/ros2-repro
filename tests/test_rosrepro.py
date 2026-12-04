@@ -7,7 +7,7 @@ import pytest
 
 from rosrepro import apt, archive, debver
 
-CASES = [  # (a, b, знак a ? b), как dpkg --compare-versions
+CASES = [  # (a, b, sign of a ? b), as dpkg --compare-versions
     ("1.0", "1.0", 0), ("1.0", "1.0.1", -1), ("1.0~rc1", "1.0", -1), ("1.0-1", "1.0-2", -1),
     ("2:1.0", "1:9.9", 1), ("1.0a", "1.0", 1), ("1.0+b1", "1.0", 1), ("1.0~~", "1.0~", -1),
     ("28.1.10-1", "28.1.9-1", 1), ("0.10.0-1", "0.9.9-3", 1), ("1.01", "1.1", 0), ("1.0-1", "1.0", 1),
@@ -21,7 +21,7 @@ def test_compare(a, b, sign):
     assert debver.compare(b, a) == -sign
 
 
-@pytest.mark.skipif(shutil.which("dpkg") is None, reason="нет dpkg")
+@pytest.mark.skipif(shutil.which("dpkg") is None, reason="dpkg not installed")
 def test_compare_matches_dpkg():
     vs = ["1.0", "1.0~rc1", "1.0-1", "1.0+b1", "1:0.5", "1.0a", "1.0.0", "0.9-10", "2.0~beta2-1", "a1"]
     for a, b in itertools.product(vs, vs):
@@ -183,4 +183,4 @@ def test_stratified_and_stage_readme():
     s["stratified"] = st
     s["hidden_inputs"] = {"H1": {"title": "t", "packages": ["b"], "evidence": "e"}}
     text = rebuilds.readme(rows, s, "x", stage=3)
-    assert text.startswith("# Этап 3:") and "Стратифицированная оценка" in text and "| H1: t | 1 | b | e |" in text
+    assert text.startswith("# Stage 3:") and "Stratified estimate" in text and "| H1: t | 1 | b | e |" in text

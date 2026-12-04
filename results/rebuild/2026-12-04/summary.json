@@ -1,5 +1,5 @@
 {
- "tool": "rosrepro 0.0.2",
+ "tool": "rosrepro 0.1.0",
  "targets": 250,
  "outcomes": {
   "bitwise": 193,
@@ -131,7 +131,7 @@
  },
  "hidden_inputs": {
   "H1-rosidl": {
-   "title": "генератор кода rosidl: порядок обхода множества зависит от PYTHONHASHSEED",
+   "title": "rosidl code generator: set iteration order depends on PYTHONHASHSEED",
    "packages": [
     "ros-jazzy-automotive-navigation-msgs",
     "ros-jazzy-autoware-adapi-v1-msgs",
@@ -168,24 +168,24 @@
     "ros-jazzy-tobas-mission-msgs",
     "ros-jazzy-twist-mux-msgs"
    ],
-   "evidence": "две наши сборки различаются, две с PYTHONHASHSEED=0 совпадают; различаются сгенерированные *__description.c и библиотеки rosidl_generator_c"
+   "evidence": "our two builds differ, the two with PYTHONHASHSEED=0 match; the generated *__description.c files and the rosidl_generator_c libraries differ"
   },
-  "H1-rosidl, вероятно": {
-   "title": "тот же механизм, не подтверждён",
+  "H1-rosidl, probable": {
+   "title": "the same mechanism, not confirmed",
    "packages": [
     "ros-jazzy-open-sound-control-msgs"
    ],
-   "evidence": "две наши сборки совпали между собой; от официальной отличается только библиотека rosidl_generator_c (Build ID и debuglink)"
+   "evidence": "our two builds match each other; only the rosidl_generator_c library differs from the official one (Build ID and debuglink)"
   },
   "H1-pip": {
-   "title": "случайное имя временного каталога pip в файлах .pyc",
+   "title": "random name of the pip temporary directory in .pyc files",
    "packages": [
     "ros-jazzy-mvsim"
    ],
-   "evidence": "четыре наши сборки, в том числе две с PYTHONHASHSEED=0, различаются; в .pyc записаны разные каталоги pip-target-…"
+   "evidence": "our four builds, including the two with PYTHONHASHSEED=0, differ; the .pyc files record different pip-target-… directories"
   },
   "H2": {
-   "title": "сдвиг зависимостей: время файлов-хуков окружения из ament_cmake_core",
+   "title": "dependency drift: timestamps of the environment hook files from ament_cmake_core",
    "packages": [
     "ros-jazzy-ament-download",
     "ros-jazzy-asio-cmake-module",
@@ -201,10 +201,10 @@
     "ros-jazzy-tinyxml2-vendor",
     "ros-jazzy-urg-c"
    ],
-   "evidence": "различается только время ament_prefix_path.sh и path.sh; пересборка против снимка, где все зависимости ROS собраны раньше официальной сборки (2026-04-13, 2026-06-18, 2026-09-11), совпала побитово"
+   "evidence": "only the timestamps of ament_prefix_path.sh and path.sh differ; a rebuild against a snapshot in which all ROS dependencies were built before the official build (2026-04-13, 2026-06-18, 2026-09-11) matched bit for bit"
   },
-  "H2, без снимка": {
-   "title": "тот же сдвиг, проверить нечем: подходящего снимка нет",
+  "H2, no snapshot": {
+   "title": "the same drift, no way to check it: no suitable snapshot",
    "packages": [
     "ros-jazzy-tobas-dparam-common",
     "ros-jazzy-tobas-quadprog",
@@ -212,22 +212,22 @@
     "ros-jazzy-tobas-string-tools",
     "ros-jazzy-tobas-wind-model"
    ],
-   "evidence": "различаются те же два файла (в официальном пакете 2026-02-23 15:57:35); пакеты собраны 19.10.2026, ближайший снимок — 2026-11-16, а в нём 16 зависимостей собраны позже"
+   "evidence": "the same two files differ (2026-02-23 15:57:35 in the official package); the packages were built on 2026-10-19, the nearest snapshot is 2026-11-16, and in it 16 dependencies were built later"
   },
   "H3": {
-   "title": "сборочная машина: -mtune=native",
+   "title": "build machine: -mtune=native",
    "packages": [
     "ros-jazzy-mrpt-libposes"
    ],
-   "evidence": "различается машинный код libmrpt-bayes и libmrpt-poses; MRPT компилирует с -mtune=native (этап 2)"
+   "evidence": "the machine code of libmrpt-bayes and libmrpt-poses differs; MRPT compiles with -mtune=native (stage 2)"
   },
   "H4": {
-   "title": "время работы фермы в датах изменения файлов",
+   "title": "the build farm's wall-clock time in file modification dates",
    "packages": [
     "ros-jazzy-audio-common",
     "ros-jazzy-gtsam"
    ],
-   "evidence": "gtsam: Pose2.h изменён патчем debian-changes-4.2.0-4noble при распаковке, у официального файла 05:53:19 — на секунду раньше отметки времени сборки, поэтому дата не ограничена (у нас 05:53:20); audio_common: дата в changelog пакета исходников (24.09.2026 07:00) позже его сборки фермой (21.09.2026 00:35:50), и дата debian/copyright из этой сборки попала в пакет; у нас пакет исходников собран заново из тега"
+   "evidence": "gtsam: Pose2.h is modified by the patch debian-changes-4.2.0-4noble during unpacking; the official file has 05:53:19, one second before the build timestamp, so its date is not clamped (ours has 05:53:20); audio_common: the date in the changelog of the source package (2026-09-24 07:00) is later than the farm's build of it (2026-09-21 00:35:50), and the date of debian/copyright from that build reached the package; we rebuilt the source package from the tag"
   }
  },
  "runs": [
@@ -328,7 +328,7 @@
   }
  ],
  "causes": {
-  "сдвиг зависимостей ROS (снимок окружения)": [
+  "ROS dependency drift (environment snapshot)": [
    "ros-jazzy-ament-download",
    "ros-jazzy-asio-cmake-module",
    "ros-jazzy-canboat-vendor",
@@ -348,14 +348,14 @@
    "ros-jazzy-tobas-wind-model",
    "ros-jazzy-urg-c"
   ],
-  "другое": [
+  "other": [
    "ros-jazzy-audio-common",
    "ros-jazzy-gtsam",
    "ros-jazzy-mrpt-libposes",
    "ros-jazzy-mvsim",
    "ros-jazzy-open-sound-control-msgs"
   ],
-  "rosidl: порядок обхода множества (PYTHONHASHSEED)": [
+  "rosidl: set iteration order (PYTHONHASHSEED)": [
    "ros-jazzy-automotive-navigation-msgs",
    "ros-jazzy-autoware-adapi-v1-msgs",
    "ros-jazzy-autoware-internal-planning-msgs",

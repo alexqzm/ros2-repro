@@ -1,0 +1,37 @@
+{
+  "title": "ros2-repro: independent rebuild verification of ROS 2 binary packages",
+  "upload_type": "software",
+  "language": "eng",
+  "license": "apache-2.0",
+  "creators": [
+    {
+      "name": "Kuzmin, Alexander",
+      "orcid": "0000-0002-0393-412X"
+    }
+  ],
+  "description": "<p>Code, raw data and results of a study of the official ROS 2 Jazzy binary packages for Ubuntu 24.04, which the ROS build farm build.ros2.org builds and packages.ros.org distributes. Stage 1 checks the package archive against the release metadata: the rosdistro sync tags, the main and testing repositories, every snapshot on snapshots.ros.org and the tags of all release repositories, with InRelease signatures and Packages.gz hashes verified. Stages 2 and 3 rebuild official packages the way the ros_buildfarm jobs build them, in a restored environment (ROS dependencies from a snapshots.ros.org snapshot, Ubuntu packages from snapshot.ubuntu.com at the time of the official build), and compare them bit for bit, with diffoscope reports, determinism checks and a classification of every mismatch.</p><p>All 22 InRelease signatures are valid and each snapshot agrees with the rosdistro tag of the same date for 93.6–99.2% of the released packages, but 7 of the 27 syncs have no snapshot, the snapshot key expires before the end of Jazzy support, and 9,690 of 21,172 package, version and architecture triples were built more than once, so a rosdistro version does not identify a binary package. In a stratified random sample of 250 packages fixed before the run, 193 rebuild bit for bit (77.2%, 95% Wilson interval 71.6–82.0%), and 206 (82.4%) once the ROS environment is corrected. All 57 mismatches are traced to hidden inputs: nondeterministic build tools (the set iteration order of the rosidl code generator, pip's temporary directories in .pyc files), dependency drift between syncs, -mtune=native, and the build farm's wall-clock time in file dates.</p>",
+  "keywords": [
+    "reproducible builds",
+    "ROS 2",
+    "Robot Operating System",
+    "build farm",
+    "Debian packages",
+    "software supply chain",
+    "robotics",
+    "cyber-physical systems"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/alexqzm/ros2-repro",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.24825752",
+      "relation": "references",
+      "resource_type": "software",
+      "scheme": "doi"
+    }
+  ]
+}

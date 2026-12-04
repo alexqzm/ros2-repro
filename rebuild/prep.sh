@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Подготовка исходников в контейнере (аналог задания binarypkg_create_task фермы ROS).
-# Ферма: get_sourcedeb.py (пакет исходников из building), append_build_timestamp.py (debchange с
-# текущим временем), create_binarydeb_task_generator.py (Build-Depends из .dsc). Здесь: пакет
-# исходников той же версии из building, а если его там уже нет — заново из тега debian/... репозитория
-# выпуска (как задание sourcedeb: gbp buildpackage -S); вместо debchange в debian/changelog
-# дописывается та же запись, что в официальном пакете (версия с отметкой времени и дата).
-# Окружение подготовки на двоичный пакет не влияет, поэтому пакеты Ubuntu здесь — из текущего архива.
-# Вход: /io/env (переменные), /io/entry.txt (запись changelog); /tmp/binarydeb — каталог сборки.
+# Prepare the sources in a container (counterpart of the ROS build farm's binarypkg_create_task job).
+# The farm runs get_sourcedeb.py (source package from building), append_build_timestamp.py (debchange
+# with the current time) and create_binarydeb_task_generator.py (Build-Depends from the .dsc). Here: the
+# source package of the same version from building or, if it is no longer there, a new one built from
+# the debian/... tag of the release repository (like the sourcedeb job: gbp buildpackage -S). Instead of
+# debchange, the same entry as in the official package (timestamped version and date) is prepended to
+# debian/changelog. The preparation environment does not affect the binary package, so the Ubuntu
+# packages here come from the current archive.
+# Input: /io/env (variables), /io/entry.txt (changelog entry); /tmp/binarydeb is the build directory.
 set -euo pipefail
 export PS4='+ $(date -u +%T) '
 set -x
@@ -24,11 +25,11 @@ cd /tmp/binarydeb
 if apt-get source --download-only --only-source "$DEB=$SRCVER"; then
     echo building > /io/source_from
 else
-    # пакета исходников этой версии в building уже нет: собрать его заново, как задание sourcedeb фермы
+    # the source package of this version is no longer in building: rebuild it like the farm's sourcedeb job
     echo gbp > /io/source_from
-    # набор пакетов задания sourcedeb фермы (templates/release/deb/sourcepkg_task.Dockerfile.em
-    # со сниппетами install_python3 и install_dh-python),
-    # кроме модулей ROS на Python, нужных только её сценариям; с рекомендуемыми, как у фермы
+    # the package set of the farm's sourcedeb job (templates/release/deb/sourcepkg_task.Dockerfile.em
+    # with the install_python3 and install_dh-python snippets),
+    # minus the ROS Python modules that only its scripts need; with recommends, as on the farm
     apt-get install -q -y python3 dh-python debhelper dh-cargo dpkg dpkg-dev git git-buildpackage python3-yaml ca-certificates
     TAG="debian/${DEB}_${ROSVER}_${CODENAME}"
     git clone --branch "$TAG" --depth 1 --no-single-branch "$RELEASE_URL" /tmp/sources
@@ -54,12 +55,12 @@ SRCDIR=$(find . -mindepth 1 -maxdepth 1 -type d -name "${DEB}-*" -printf '%f\n')
 test "$(echo "$SRCDIR" | wc -l)" = 1
 echo "$SRCDIR" > /io/srcdir
 
-# запись changelog с отметкой времени — как в официальном пакете
+# timestamped changelog entry, as in the official package
 { cat /io/entry.txt; echo; cat "$SRCDIR/debian/changelog"; } > /tmp/changelog
 mv /tmp/changelog "$SRCDIR/debian/changelog"
 test "$(cd "$SRCDIR" && dpkg-parsechangelog -S Version)" = "$VER"
 
-# зависимости сборки, как у фермы: профиль nocheck (в конфигурации run_package_tests: false)
+# build dependencies as on the farm: the nocheck profile (run_package_tests: false in its configuration)
 python3 /rebuild/builddeps.py "$DSC" nocheck > /io/builddeps.txt
 grep -c "" /io/builddeps.txt
 chown -R "$BUILD_UID:$BUILD_UID" /tmp/binarydeb

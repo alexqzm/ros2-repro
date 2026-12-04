@@ -1,18 +1,18 @@
-"""Сбор данных для сверки архива ROS 2 с метаданными выпуска (пилот, этап 1).
+"""Collect the data for checking the ROS 2 archive against the release metadata (stage 1).
 
-Нужна сеть, поэтому сборщик запускается в GitHub Actions (workflow ros2-collect). Он ничего не
-сравнивает, только скачивает, проверяет подписи и хеши и складывает в каталог --out:
+It needs the network, so the collector runs in GitHub Actions (workflow collect). It compares
+nothing: it only downloads, checks signatures and hashes, and stores everything under --out:
 
-  meta.json                                 время сбора, адреса, хеши, проверка подписей
-  keys/ros.key                              ключ основного репозитория (ros.key из rosdistro на HEAD)
-  keys/ros-snapshots.gpg                    ключ снимков (keyserver.ubuntu.com, отпечаток сверяется)
-  rosdistro/<distro>/<ref>.yaml.gz          distribution.yaml на HEAD и на каждом теге <distro>/<дата>
-  apt/<main|testing>/InRelease              индексы packages.ros.org
+  meta.json                                 collection time, URLs, hashes, signature checks
+  keys/ros.key                              key of the main repository (ros.key from rosdistro at HEAD)
+  keys/ros-snapshots.gpg                    snapshot key (keyserver.ubuntu.com, fingerprint checked)
+  rosdistro/<distro>/<ref>.yaml.gz          distribution.yaml at HEAD and at each tag <distro>/<date>
+  apt/<main|testing>/InRelease              packages.ros.org indexes
   apt/<main|testing>/binary-<arch>/Packages.gz
-  snapshots/<дата>/InRelease                снимки snapshots.ros.org/<distro>
-  snapshots/<дата>/binary-<arch>/Packages.gz
-  release-tags.json                         git ls-remote репозиториев выпуска:
-                                            теги release/<distro>/* и debian/ros-<distro>-*
+  snapshots/<date>/InRelease                snapshots.ros.org/<distro>
+  snapshots/<date>/binary-<arch>/Packages.gz
+  release-tags.json                         git ls-remote of the release repositories:
+                                            tags release/<distro>/* and debian/ros-<distro>-*
 """
 
 from __future__ import annotations
@@ -43,10 +43,10 @@ APT_REPOS = {
     "testing": "http://packages.ros.org/ros2-testing/ubuntu",
 }
 SNAPSHOTS = "http://snapshots.ros.org"
-# Отпечаток ключа снимков из документации ROS 2 (Installation/Snapshot-Repository)
+# Fingerprint of the snapshot key from the ROS 2 documentation (Installation/Snapshot-Repository)
 SNAPSHOT_KEY_FPR = "4B63CF8FDE49746E98FA01DDAD19BAB3CBF125EA"
 SNAPSHOT_KEY_URL = f"https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x{SNAPSHOT_KEY_FPR}"
-USER_AGENT = f"rosrepro/{__version__} (+https://github.com/alexqzm/ardupilot-repro)"
+USER_AGENT = f"rosrepro/{__version__} (+https://github.com/alexqzm/ros2-repro)"
 
 
 def utcnow() -> str:
@@ -58,7 +58,7 @@ def sha256(data: bytes) -> str:
 
 
 def fetch(url: str, tries: int = 4, timeout: int = 120) -> tuple[bytes, dict]:
-    """GET с повторами при сетевых сбоях; 404 не повторяется. Возвращает тело и сведения об ответе."""
+    """GET with retries on network errors; a 404 is not retried. Returns the body and details of the response."""
     last: Exception | None = None
     for attempt in range(tries):
         try:
@@ -72,7 +72,7 @@ def fetch(url: str, tries: int = 4, timeout: int = 120) -> tuple[bytes, dict]:
             if e.code == 404:
                 raise
             last = e
-        except (OSError, http.client.HTTPException) as e:     # URLError, тайм-аут, обрыв соединения
+        except (OSError, http.client.HTTPException) as e:     # URLError, timeout, dropped connection
             last = e
         time.sleep(2 ** attempt)
     raise RuntimeError(f"{url}: {last}")
@@ -93,7 +93,7 @@ def gpg_env(home: str) -> dict:
 
 
 def key_info(path: str, home: str) -> list[dict]:
-    """Ключи файла: отпечаток основного ключа, срок действия (UTC), идентификатор пользователя."""
+    """Keys in a file: fingerprint of the primary key, expiry (UTC), user IDs."""
     out = run(["gpg", "--batch", "--show-keys", "--with-colons", path], env=gpg_env(home)).decode()
     keys, cur = [], None
     for ln in out.splitlines():
@@ -111,7 +111,7 @@ def key_info(path: str, home: str) -> list[dict]:
 
 
 def gpgv(path: str, keyring: str, home: str) -> dict:
-    """Проверка подписи InRelease; сохраняются строки состояния gpgv (VALIDSIG, EXPKEYSIG и т. п.)."""
+    """Check the signature of InRelease; keeps the gpgv status lines (VALIDSIG, EXPKEYSIG and so on)."""
     p = subprocess.run(["gpgv", "--status-fd", "1", "--keyring", keyring, path],
                        capture_output=True, text=True, env=gpg_env(home))
     status = [ln[len("[GNUPG:] "):] for ln in p.stdout.splitlines() if ln.startswith("[GNUPG:] ")]
@@ -122,7 +122,7 @@ def gpgv(path: str, keyring: str, home: str) -> dict:
 
 def collect_repo(base: str, codename: str, arches: list[str], keyring: str | None, out_dir: str,
                  home: str) -> dict:
-    """InRelease и Packages.gz одного репозитория (основного, testing или снимка)."""
+    """InRelease and Packages.gz of one repository (main, testing or a snapshot)."""
     body, info = fetch(f"{base}/dists/{codename}/InRelease")
     write(os.path.join(out_dir, "InRelease"), body)
     entry: dict = {"base": base, "inrelease": info}
@@ -148,7 +148,7 @@ def collect_repo(base: str, codename: str, arches: list[str], keyring: str | Non
 
 
 def collect_rosdistro(distro: str, out: str, tmp: str) -> dict:
-    """Клон rosdistro без содержимого файлов; distribution.yaml на HEAD и на тегах синхронизаций."""
+    """Blobless clone of rosdistro; distribution.yaml at HEAD and at the sync tags."""
     repo = os.path.join(tmp, "rosdistro.git")
     run(["git", "clone", "--quiet", "--bare", "--filter=blob:none", ROSDISTRO_URL, repo])
 
@@ -203,7 +203,7 @@ def ls_remote(url: str, distro: str) -> dict:
                 return {"ok": True, "refs": refs, "checked": utcnow()}
             err = p.stderr.strip()[-500:]
             if "could not read Username" in err or "not found" in err.lower():
-                break          # репозиторий удалён, закрыт или переименован — повтор не поможет
+                break          # repository deleted, made private or renamed: a retry will not help
         time.sleep(2 + 3 * attempt)
     return {"ok": False, "error": err, "refs": {}, "checked": utcnow()}
 
@@ -212,12 +212,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m rosrepro.collect", description=__doc__.splitlines()[0])
     ap.add_argument("--distro", default="jazzy")
     ap.add_argument("--codename", default="noble")
-    ap.add_argument("--arch", action="append", help="архитектура (можно несколько; по умолчанию amd64 и arm64)")
+    ap.add_argument("--arch", action="append", help="architecture (may be repeated; default amd64 and arm64)")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--workers", type=int, default=16, help="параллельных git ls-remote")
-    ap.add_argument("--skip-apt", action="store_true", help="не скачивать индексы packages.ros.org")
-    ap.add_argument("--skip-snapshots", action="store_true", help="не скачивать снимки")
-    ap.add_argument("--skip-tags", action="store_true", help="не опрашивать репозитории выпуска")
+    ap.add_argument("--workers", type=int, default=16, help="parallel git ls-remote calls")
+    ap.add_argument("--skip-apt", action="store_true", help="do not download the packages.ros.org indexes")
+    ap.add_argument("--skip-snapshots", action="store_true", help="do not download the snapshots")
+    ap.add_argument("--skip-tags", action="store_true", help="do not query the release repositories")
     a = ap.parse_args(argv)
     arches = a.arch or ["amd64", "arm64"]
     os.makedirs(a.out, exist_ok=True)
@@ -231,7 +231,7 @@ def main(argv: list[str] | None = None) -> int:
         os.makedirs(home, mode=0o700)
 
         meta["rosdistro"] = collect_rosdistro(a.distro, a.out, tmp)
-        print(f"rosdistro {meta['rosdistro']['head'][:12]}: тегов {a.distro}/* —", len(meta["rosdistro"]["tags"]))
+        print(f"rosdistro {meta['rosdistro']['head'][:12]}: tags {a.distro}/*:", len(meta["rosdistro"]["tags"]))
         ros_key = os.path.abspath(os.path.join(a.out, "keys", "ros.key"))
         meta["keys"] = {"ros": {"source": f"{ROSDISTRO_URL}/blob/{meta['rosdistro']['head']}/ros.key",
                                 "keys": key_info(ros_key, home)}}
@@ -241,9 +241,9 @@ def main(argv: list[str] | None = None) -> int:
             for name, base in APT_REPOS.items():
                 e = collect_repo(base, a.codename, arches, ros_key, os.path.join(a.out, "apt", name), home)
                 meta["apt"][name] = e
-                print(f"apt {name}: Date {e['date']}, подпись {'верна' if e['signature']['ok'] else 'НЕ ПРОВЕРЕНА'}")
-                problems += [f"apt {name}: подпись"] if not e["signature"]["ok"] else []
-                problems += [f"apt {name} {arch}: хеш" for arch, i in e["indexes"].items() if not i.get("hash_ok")]
+                print(f"apt {name}: Date {e['date']}, signature {'valid' if e['signature']['ok'] else 'NOT VERIFIED'}")
+                problems += [f"apt {name}: signature"] if not e["signature"]["ok"] else []
+                problems += [f"apt {name} {arch}: hash" for arch, i in e["indexes"].items() if not i.get("hash_ok")]
 
         if not a.skip_snapshots:
             body, info = fetch(f"{SNAPSHOTS}/{a.distro}/")
@@ -256,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
             key_ok = any(k["fingerprint"] == SNAPSHOT_KEY_FPR for k in keys)
             meta["keys"]["snapshots"] = {"source": SNAPSHOT_KEY_URL, "fetch": kinfo, "keys": keys,
                                          "expected_fingerprint": SNAPSHOT_KEY_FPR, "fingerprint_ok": key_ok}
-            problems += [] if key_ok else ["ключ снимков: отпечаток не совпал"]
+            problems += [] if key_ok else ["snapshot key: fingerprint mismatch"]
             meta["snapshots"] = {"index": info, "names": names, "repos": {}}
             for name in names:
                 try:
@@ -266,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
                     e = {"error": str(exc)}
                 meta["snapshots"]["repos"][name] = e
                 sig = (e.get("signature") or {}).get("ok")
-                print(f"снимок {name}: {'ошибка ' + e['error'] if 'error' in e else 'подпись ' + ('верна' if sig else 'НЕ ПРОВЕРЕНА')}")
+                print(f"snapshot {name}: {'error ' + e['error'] if 'error' in e else 'signature ' + ('valid' if sig else 'NOT VERIFIED')}")
 
         if not a.skip_tags:
             refs = ["HEAD"] + [t["tag"].split("/", 1)[1] for t in meta["rosdistro"]["tags"]]
@@ -277,14 +277,14 @@ def main(argv: list[str] | None = None) -> int:
                 json.dump(tags, f, ensure_ascii=False, indent=1, sort_keys=True)
             failed = sum(not t["ok"] for t in tags.values())
             meta["release_tags"] = {"repositories": len(urls), "failed": failed, "file": "release-tags.json"}
-            print(f"репозитории выпуска: {len(urls)}, не ответили: {failed}")
+            print(f"release repositories: {len(urls)}, not answering: {failed}")
 
     meta["finished"] = utcnow()
     meta["problems"] = problems
     with open(os.path.join(a.out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     for p in problems:
-        print("ВНИМАНИЕ:", p, file=sys.stderr)
+        print("WARNING:", p, file=sys.stderr)
     return 0
 
 

@@ -1,4 +1,39 @@
-# ros2-data
+# Raw data
 
-Сырые данные пилота ROS 2 (ветка ros2-pilot, ros2/README.md): каталоги <дистрибутив>/<дата>-run<прогон>,
-каждый — вывод python -m rosrepro.collect одного прогона workflow ros2-collect (см. meta.json).
+The raw data of the study, kept as the workflows recorded them. Everything under `results/` is
+computed from these directories by `rosrepro.check` and `rosrepro.rebuilds` (see the main README).
+The study started on the branches `ros2-pilot` and `ros2-data` of
+[alexqzm/ardupilot-repro](https://github.com/alexqzm/ardupilot-repro); the run ids in the directory
+names are GitHub Actions runs of that repository (workflows `ros2-collect` and `ros2-rebuild`), and
+the history of these files was carried over with them. New runs of this repository's `collect` and
+`rebuild` workflows commit to the same layout.
+
+## `jazzy/<date>-run<run id>/`: stage 1
+
+The output of `python -m rosrepro.collect` from one run of the collect workflow:
+
+- `meta.json`: collection time, URLs, sizes and SHA-256 of every downloaded file, signature checks;
+- `keys/ros.key` (main repository key, from rosdistro at HEAD) and `keys/ros-snapshots.gpg`
+  (snapshot key from keyserver.ubuntu.com, fingerprint checked);
+- `rosdistro/jazzy/<ref>.yaml.gz`: `jazzy/distribution.yaml` at HEAD and at every sync tag;
+- `apt/<main|testing>/` and `snapshots/<date>/`: `InRelease` and `binary-<arch>/Packages.gz` of
+  packages.ros.org and of every snapshot on snapshots.ros.org;
+- `release-tags.json`: `git ls-remote` of all release repositories (tags `release/jazzy/*` and
+  `debian/ros-jazzy-*`).
+
+## `jazzy-rebuild/<request>-run<run id>/`: stages 2 and 3
+
+One directory per run of the rebuild workflow:
+
+- `request.json`: the request the run used (see `rebuild/requests/README.md`);
+- `results.json`: the `result.json` of every target in one list;
+- `<package>/`: the summary of one target: `result.json` (verdict, hashes, timings, environment),
+  diffoscope reports (`*.txt`), compressed logs (`prep.log.gz`, `uris.log.gz`, `prefetch.log.gz`,
+  `build.log.gz`), `installed.tsv` (packages installed in the build environment), `builddeps.txt`,
+  the changelog entry `entry.txt`, the source package `.dsc` with `source.sha256`, where the sources
+  came from (`source_from`: `building` or `gbp`), and `run1.buildinfo` and `run2.buildinfo`.
+
+The rebuilt `.deb` packages themselves were kept only as 90-day workflow artifacts.
+
+The `pilot-3-*` directories are the trial runs that debugged the pipeline before stage 2; the
+results do not use them, except that the README reports the last one (47185428528).

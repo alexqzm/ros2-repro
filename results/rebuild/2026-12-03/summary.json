@@ -1,5 +1,5 @@
 {
- "tool": "rosrepro 0.0.1",
+ "tool": "rosrepro 0.1.0",
  "targets": 50,
  "outcomes": {
   "bitwise": 40,
@@ -97,12 +97,12 @@
   }
  ],
  "causes": {
-  "сдвиг зависимостей ROS (снимок окружения)": [
+  "ROS dependency drift (environment snapshot)": [
    "ros-jazzy-asio-cmake-module",
    "ros-jazzy-ecl-build",
    "ros-jazzy-tinyxml2-vendor"
   ],
-  "rosidl: порядок обхода множества (PYTHONHASHSEED)": [
+  "rosidl: set iteration order (PYTHONHASHSEED)": [
    "ros-jazzy-autoware-perception-msgs",
    "ros-jazzy-ds-dbw-msgs",
    "ros-jazzy-etsi-its-spatem-ts-msgs",
@@ -110,7 +110,7 @@
    "ros-jazzy-rmw-dds-common",
    "ros-jazzy-robot-localization"
   ],
-  "другое": [
+  "other": [
    "ros-jazzy-mrpt-libposes"
   ]
  },

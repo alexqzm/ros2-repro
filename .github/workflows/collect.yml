@@ -1,18 +1,12 @@
-# Пилот ROS 2, этап 1: сбор данных для сверки архива Jazzy с метаданными выпуска (см. ros2/README.md).
-# Источники: rosdistro (теги синхронизаций), packages.ros.org (main и testing), snapshots.ros.org,
-# теги репозиториев выпуска. Подписи InRelease проверяются gpgv, хеши Packages.gz — по InRelease.
-# Данные — артефакт ros2-archive-jazzy и коммит в ветку ros2-data (каталог jazzy/<дата>-run<номер прогона>):
-# артефакт хранится 90 дней, ветка — пока её не удалят.
-# Запуск: push в ветку ros2-pilot с изменением сборщика или этого файла (вручную — только с main).
-name: ros2-collect
+# Stage 1: collect the data for checking the ROS 2 Jazzy archive against the release metadata (see README.md).
+# Sources: rosdistro (sync tags), packages.ros.org (main and testing), snapshots.ros.org and the tags of the
+# release repositories. InRelease signatures are checked with gpgv, Packages.gz hashes against InRelease.
+# The data are kept as the artifact archive-jazzy (90 days) and committed to main under
+# data/jazzy/<date>-run<run id>; rosrepro.check computes the results from them.
+# Started by hand (Actions > collect > Run workflow): every run adds about 50 MB of data to the repository.
+name: collect
 
 on:
-  push:
-    branches: [ros2-pilot]
-    paths:
-      - ros2/rosrepro/collect.py
-      - ros2/rosrepro/apt.py
-      - .github/workflows/ros2-collect.yml
   workflow_dispatch:
 
 permissions:
@@ -23,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
-      contents: write      # только для коммита данных в ветку ros2-data
+      contents: write      # only to commit the data to main
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,45 +25,45 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
-      - name: Установка
+      - name: Install
         run: python -m pip install pyyaml==6.0.3
-      - name: Сбор данных Jazzy
-        working-directory: ros2
+      - name: Collect the Jazzy data
         run: |
           python -m rosrepro.collect --distro jazzy --codename noble --arch amd64 --arch arm64 \
-            --out "$RUNNER_TEMP/ros2-archive"
-          du -sh "$RUNNER_TEMP/ros2-archive"
+            --out "$RUNNER_TEMP/archive"
+          du -sh "$RUNNER_TEMP/archive"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ros2-archive-jazzy
-          path: ${{ runner.temp }}/ros2-archive
+          name: archive-jazzy
+          path: ${{ runner.temp }}/archive
           retention-days: 90
           if-no-files-found: error
-      - name: Данные — в ветку ros2-data
+      - name: Commit the data to main
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          OUT="$RUNNER_TEMP/ros2-archive"
+          OUT="$RUNNER_TEMP/archive"
           STAMP=$(python -c "import json, sys; print(json.load(open(sys.argv[1]))['started'][:10])" "$OUT/meta.json")
-          DEST="jazzy/${STAMP}-run${GITHUB_RUN_ID}"
+          DEST="data/jazzy/${STAMP}-run${GITHUB_RUN_ID}"
           git init -q "$RUNNER_TEMP/data"
           cd "$RUNNER_TEMP/data"
           git config user.name "github-actions[bot]"
           git config user.email "41898181+github-actions[bot]@users.noreply.github.com"
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git fetch -q --depth=1 origin ros2-data; then
-            git checkout -q -b ros2-data FETCH_HEAD
-          else
-            git checkout -q --orphan ros2-data
-            printf '%s\n' "# ros2-data" "" \
-              "Сырые данные пилота ROS 2 (ветка ros2-pilot, ros2/README.md): каталоги <дистрибутив>/<дата>-run<прогон>," \
-              "каждый — вывод python -m rosrepro.collect одного прогона workflow ros2-collect (см. meta.json)." > README.md
-            git add README.md
-          fi
-          mkdir -p "$DEST"
-          cp -a "$OUT"/. "$DEST"/
-          git add "$DEST"
-          git commit -q -m "ros2-collect: jazzy, ${STAMP}, прогон ${GITHUB_RUN_ID}" -m "Сборщик: ${GITHUB_REPOSITORY}@${GITHUB_SHA}"
-          git push -q origin HEAD:refs/heads/ros2-data
-          echo "данные: ветка ros2-data, каталог ${DEST}"
+          # main may move while the job runs: commit on top of the current main and retry if the push is rejected
+          for attempt in 1 2 3 4 5; do
+            git fetch -q --depth=1 origin main
+            git checkout -q -f -B main FETCH_HEAD
+            mkdir -p "$DEST"
+            cp -a "$OUT"/. "$DEST"/
+            git add "$DEST"
+            git commit -q -m "collect: jazzy, ${STAMP}, run ${GITHUB_RUN_ID}" -m "Collector: ${GITHUB_REPOSITORY}@${GITHUB_SHA}"
+            if git push -q origin HEAD:refs/heads/main; then
+              echo "data: main, directory ${DEST}"
+              exit 0
+            fi
+            sleep $((attempt * 20))
+          done
+          echo "could not push the data to main" >&2
+          exit 1

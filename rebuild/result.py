@@ -1,6 +1,6 @@
-"""Итог одной пересборки: сравнение с официальным пакетом, сведения об окружении, разбор diffoscope.
+"""Result of one rebuild: comparison with the official package, details of the environment, diffoscope report.
 
-    python3 result.py <каталог результатов rebuild.sh> --status ok|prep_failed|build_failed ...
+    python3 result.py <rebuild.sh results directory> --status ok|prep_failed|build_failed ...
 """
 
 import argparse
@@ -30,13 +30,13 @@ def read(path, default=None):
 
 
 def find(directory, prefix):
-    """Пакет .deb или .ddeb с этим началом имени (не .buildinfo и не .changes)."""
+    """The .deb or .ddeb package whose name starts with this prefix (not .buildinfo or .changes)."""
     hits = sorted(p for p in glob.glob(os.path.join(directory, prefix + "*")) if p.endswith((".deb", ".ddeb")))
     return hits[0] if hits else None
 
 
 def diffoscope(a, b, report):
-    """Текстовый отчёт diffoscope (до 2 МБ); None, если diffoscope нет."""
+    """Text report of diffoscope (up to 2 MB); None if diffoscope is not installed."""
     if not shutil.which("diffoscope"):
         return None
     subprocess.run(["diffoscope", "--text", report, "--max-text-report-size", "2000000",

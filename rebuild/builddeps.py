@@ -1,12 +1,12 @@
-"""Зависимости сборки из .dsc так же, как их берёт ферма ROS.
+"""Build dependencies from a .dsc, taken the same way as the ROS build farm takes them.
 
-Повторяет get_build_depends и parse_build_depends из
+Mirrors get_build_depends and parse_build_depends from
 ros_buildfarm/scripts/release/create_binarydeb_task_generator.py (ros-infrastructure/ros_buildfarm):
-читается только первая строка поля Build-Depends, версии и архитектуры отбрасываются, записи с
-профилями сборки, не подходящими к заданным, пропускаются. Первой строкой выводится apt-src,
-как в задании фермы.
+only the first line of the Build-Depends field is read, versions and architectures are dropped, and
+entries with build profiles that do not match the given ones are skipped. The first line printed is
+apt-src, as in the farm's job.
 
-    python3 builddeps.py <файл .dsc> [профиль ...]
+    python3 builddeps.py <.dsc file> [profile ...]
 """
 
 import sys
@@ -46,7 +46,7 @@ def get_build_depends(dsc_text, build_profiles=()):
                     continue
                 deps.add(name)
             return deps
-    raise SystemExit("в .dsc нет поля Build-Depends")
+    raise SystemExit("no Build-Depends field in the .dsc")
 
 
 def main(argv):

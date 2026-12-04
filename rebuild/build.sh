@@ -1,31 +1,32 @@
 #!/usr/bin/env bash
-# Сборка двоичного пакета в контейнере (аналог задания binarypkg_task фермы ROS, шаблон
-# ros_buildfarm/templates/release/deb/binarypkg_task.Dockerfile.em и build_binarydeb.py).
-# Порядок установки и окружение — как у фермы: locales, пользователь buildfarm, репозиторий ROS,
-# python3, git python3-yaml, dh-python, ccache, RTI_NC_LICENSE_ACCEPTED=yes, затем apt-src и
-# Build-Depends без закрепления версий. Отличие: репозиторий ROS — снимок snapshots.ros.org вместо
-# building, пакеты Ubuntu — snapshot.ubuntu.com на момент сборки официального пакета.
-#   PHASE=uris  — только записать в /io/uris.txt адреса всех пакетов, которые понадобятся
-#                 (их параллельно скачивает хост: snapshot.ubuntu.com медленный при одном соединении);
-#   PHASE=build — установка (из предзагруженного кэша) и сборка.
-# REPEAT=1 — вторая сборка из нетронутой копии исходников без ccache (проверка детерминизма);
-#            если она разошлась с первой — ещё две с PYTHONHASHSEED=0.
+# Build the binary package in a container (counterpart of the ROS build farm's binarypkg_task job,
+# template ros_buildfarm/templates/release/deb/binarypkg_task.Dockerfile.em and build_binarydeb.py).
+# Installation order and environment follow the farm: locales, the buildfarm user, the ROS repository,
+# python3, git python3-yaml, dh-python, ccache, RTI_NC_LICENSE_ACCEPTED=yes, then apt-src and the
+# Build-Depends without pinned versions. Differences: the ROS repository is a snapshots.ros.org
+# snapshot instead of building, and the Ubuntu packages come from snapshot.ubuntu.com at the time the
+# official package was built.
+#   PHASE=uris  only writes to /io/uris.txt the URLs of all packages that will be needed
+#               (the host downloads them in parallel: snapshot.ubuntu.com is slow over one connection);
+#   PHASE=build installs (from the prefetched cache) and builds.
+# REPEAT=1 adds a second build from an untouched copy of the sources without ccache (determinism
+#          check); if it differs from the first, two more builds follow with PYTHONHASHSEED=0.
 set -euo pipefail
 export PS4='+ $(date -u +%T) '
 set -x
 . /io/env
 export DEBIAN_FRONTEND=noninteractive
 
-# в образе ubuntu есть docker-clean: он удаляет скачанные пакеты после каждого apt-get update/install
-# и стёр бы предзагруженный кэш; на содержимое сборки это не влияет
+# the ubuntu image has docker-clean, which deletes downloaded packages after every apt-get update or
+# install and would wipe the prefetched cache; it does not affect the build output
 rm -f /etc/apt/apt.conf.d/docker-clean
 echo "APT::Snapshot \"$UBUNTU_SNAPSHOT\";" > /etc/apt/apt.conf.d/50snapshot
 printf 'Acquire::Retries "8";\nAcquire::http::Timeout "60";\nAcquire::https::Timeout "60";\n' > /etc/apt/apt.conf.d/80retries
-# snapshot.ubuntu.com — только HTTPS, а в базовом образе нет ca-certificates: apt берёт корневые
-# сертификаты хоста (смонтированы в /host-ca.crt), чтобы не ставить пакеты не из снимка
+# snapshot.ubuntu.com is HTTPS only and the base image has no ca-certificates: apt uses the host's
+# root certificates (mounted at /host-ca.crt), so that no package from outside the snapshot is installed
 echo 'Acquire::https::CaInfo "/host-ca.crt";' > /etc/apt/apt.conf.d/81host-ca
-# кэш пакетов общий для фаз и предзагружен хостом; ферма чистит его после каждой установки,
-# на содержимое сборки это не влияет
+# the package cache is shared by the phases and prefetched by the host; the farm clears it after each
+# installation, which does not affect the build output
 echo 'APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/82keep
 install -d /etc/apt/keyrings
 install -m 644 /rebuild/keys/ros-snapshots.gpg /etc/apt/keyrings/ros-snapshots.gpg
@@ -59,7 +60,7 @@ dpkg-query -W -f='${binary:Package}\t${Version}\n' | sort > /io/installed.tsv
 SRCDIR=$(cat /io/srcdir)
 cp -a "/tmp/binarydeb/$SRCDIR" /tmp/pristine
 
-build() {   # $1 — каталог для результатов, $2 — дополнительные переменные окружения
+build() {   # $1: directory for the results, $2: extra environment variables
     runuser -u buildfarm -- env -i HOME=/home/buildfarm LANG=en_US.UTF-8 TZ="$BUILD_TZ" \
         PATH="/usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
         RTI_NC_LICENSE_ACCEPTED=yes DEB_BUILD_OPTIONS=nocheck DEB_BUILD_PROFILES=nocheck $2 \
@@ -76,8 +77,8 @@ if [ "${REPEAT:-0}" = 1 ]; then
     cp -a /tmp/pristine "/tmp/binarydeb/$SRCDIR"
     chown -R "$BUILD_UID:$BUILD_UID" "/tmp/binarydeb/$SRCDIR"
     build /io/run2 "CCACHE_DISABLE=1"
-    # если две сборки разошлись — ещё две с закреплённым PYTHONHASHSEED: так видно, виноват ли
-    # случайный порядок обхода множеств в генераторах кода на Python
+    # if the two builds differ, two more with a fixed PYTHONHASHSEED show whether the random set
+    # iteration order in Python code generators is to blame
     if ! cmp -s /io/run1/"${DEB}_${VER}"_*.deb /io/run2/"${DEB}_${VER}"_*.deb; then
         for r in run3 run4; do
             rm -rf "/tmp/binarydeb/$SRCDIR"

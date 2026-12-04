@@ -1,0 +1,28 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow
+[Semantic Versioning](https://semver.org/). Before 1.0 the formats of requests and results may change.
+
+## [0.1.0] — 2026-12-04
+
+First version of the standalone repository. The study began on the branches `ros2-pilot` (code) and
+`ros2-data` (raw data) of [alexqzm/ardupilot-repro](https://github.com/alexqzm/ardupilot-repro); both
+histories were carried over, and each imported commit names its original.
+
+### Added
+- `rosrepro.collect`, `rosrepro.check`: data and results of stage 1, the check of the ROS 2 Jazzy
+  archive against the release metadata (data of 2026-12-03).
+- `rebuild/` and `rosrepro.rebuilds`: the pipeline that rebuilds official packages of the ROS build
+  farm in a restored environment, and the results of stage 2 (sample of 50 packages) and stage 3
+  (stratified random sample of 250 packages, with the classes of hidden inputs in `causes.json`).
+- `data/`: the raw data of all runs, formerly on the branch `ros2-data`.
+- Workflows `collect` (started by hand), `rebuild` (on a change of `rebuild/request.json` or by hand)
+  and `tests`; the first two now commit their data to `main` under `data/`.
+
+### Changed
+- All descriptions, reports, messages and comments are in English. The results were regenerated with
+  rosrepro 0.1.0; apart from the language and the version line, they are the same as those computed
+  during the study with rosrepro 0.0.1 and 0.0.2. The stage 2 report gains the share after the
+  environment correction, which rosrepro 0.0.1 did not print (43 of 50, as in the README).
+- The request files in `rebuild/requests/` keep their original wording, since they are the record
+  committed before each run; `rebuild/requests/README.md` translates them.

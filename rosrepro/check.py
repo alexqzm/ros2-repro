@@ -1,6 +1,6 @@
-"""Этап 1 пилота: все сверки архива по данным rosrepro.collect; итоги — JSON, CSV и README.md.
+"""Stage 1: all checks of the archive on data from rosrepro.collect; results as JSON, CSV and README.md.
 
-    python -m rosrepro.check --data <каталог сбора> --out <каталог итогов>
+    python -m rosrepro.check --data <collected directory> --out <results directory>
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ def run(data: str) -> dict:
                  "distro": distro, "codename": codename, "arches": arches,
                  "rosdistro_head": meta["rosdistro"]["head"], "last_tag": tags[-1]}
 
-    # подписи и ключи
+    # signatures and keys
     sig_ok = [e["signature"]["ok"] for e in meta["apt"].values()] + \
              [e["signature"]["ok"] for n, e in meta["snapshots"]["repos"].items() if n in snaps]
     hash_ok = [i.get("hash_ok") for e in list(meta["apt"].values()) +
@@ -39,7 +39,7 @@ def run(data: str) -> dict:
                                   for k, v in meta["keys"].items()},
                          "main_date": meta["apt"]["main"]["date"], "testing_date": meta["apt"]["testing"]["date"]}
 
-    # сверка 1: снимок ↔ тег той же даты; основной репозиторий и testing
+    # check 1: snapshot against the tag of the same date; main repository and testing
     table, details = [], []
 
     def compare(source: str, ref: str) -> None:
@@ -69,10 +69,10 @@ def run(data: str) -> dict:
         "snapshots_with_extra": sorted({t["ref"] for t in snap_rows if t["extra"]}),
         "absent_min": min(t["absent"] for t in snap_rows), "absent_max": max(t["absent"] for t in snap_rows)}
 
-    # сверка 2: покрытие тегов снимками
+    # check 2: coverage of the tags by snapshots
     res["coverage"] = archive.coverage(tags, snaps)
 
-    # сверка 3: основной репозиторий ↔ последний снимок, файл в файл
+    # check 3: main repository against the last snapshot, file by file
     ident = {}
     for arch in arches:
         def triples(src):
@@ -81,7 +81,7 @@ def run(data: str) -> dict:
         ident[arch] = {"main": len(a), "snapshot": len(b), "only_main": len(a - b), "only_snapshot": len(b - a)}
     res["main_vs_last_snapshot"] = {"snapshot": snaps[-1], **ident}
 
-    # сверка 4: одна версия — один файл; сборки одной версии rosdistro
+    # check 4: one version, one file; builds of one rosdistro version
     vf = archive.version_files(d["indexes"])
     res["version_files"] = {"triples": len(vf), "with_several_files": sum(r["n_files"] > 1 for r in vf),
                             "examples": [r for r in vf if r["n_files"] > 1][:20]}
@@ -109,14 +109,14 @@ def run(data: str) -> dict:
                              "rebuilt_pct": round(100 * rebuilt / same, 1) if same else None})
     res["rebuilds"] = rebuilds
 
-    # сверка 5: одна синхронизация — одни версии на всех архитектурах
+    # check 5: one sync, the same versions on all architectures
     res["arch_divergence"] = {}
     for s in snaps:
         A, B = (d["indexes"][f"snapshot:{s}"][x] for x in arches[:2])
         res["arch_divergence"][s] = sum(_base([x["version"] for x in A[k]], codename) !=
                                         _base([x["version"] for x in B[k]], codename) for k in set(A) & set(B))
 
-    # сверка 6: теги репозиториев выпуска для всех пар «пакет, версия» на HEAD и тегах синхронизаций
+    # check 6: tags of the release repositories for all "package, version" pairs at HEAD and at the sync tags
     pairs: dict = {}
     for ref in ["HEAD"] + tags:
         for r in rel[ref]:
@@ -146,7 +146,7 @@ def run(data: str) -> dict:
 
 
 def _pct(x: float) -> str:
-    return f"{x:.1f}".replace(".", ",")
+    return f"{x:.1f}"
 
 
 def _csv(path: str, rows: list[dict]) -> None:
@@ -162,48 +162,48 @@ def readme(res: dict) -> str:
     keys = {k: v[0] for k, v in sig["keys"].items()}
     main_id = res["main_vs_last_snapshot"]
     lines = [
-        f"# Этап 1: сверка архива ROS 2 {res['distro'].capitalize()} (данные {res['collected'][:10]})", "",
-        f"Данные: прогон ros2-collect {res['run_id']}, ветка `ros2-data`, каталог `{res['distro']}/{res['data']}`; "
-        f"собраны {res['collected']}. rosdistro: HEAD `{res['rosdistro_head'][:12]}`, последний тег "
-        f"`{res['distro']}/{res['last_tag']}`. Итоги посчитаны `python -m rosrepro.check` ({res['tool']}).", "",
-        f"Подписи InRelease: проверено {sig['count']}, все верны — {'да' if sig['all_ok'] else 'НЕТ'}; хеши Packages.gz "
-        f"совпали с InRelease — {'да' if sig['hashes_all_ok'] else 'НЕТ'}. Ключ основного репозитория "
-        f"`{keys['ros']['fingerprint']}` действует до {keys['ros']['expires'][:10]}, ключ снимков "
-        f"`{keys['snapshots']['fingerprint']}` — до {keys['snapshots']['expires'][:10]}.", "",
-        "## Итоги", "",
-        f"- Синхронизаций (тегов rosdistro): {cov['tags']}, снимков: {cov['snapshots']}; без снимка — "
-        f"{len(cov['tag_only'])}: {', '.join(cov['tag_only']) or 'нет'}; снимков без тега — {len(cov['snapshot_only'])}.",
-        f"- Снимок ↔ тег той же даты: совпадает {_pct(svt['match_pct_min'])}–{_pct(svt['match_pct_max'])} % выпущенных "
-        f"пакетов; нет в снимке — {svt['absent_min']}–{svt['absent_max']} пакетов; версия старее или новее тега — в снимках "
-        f"{', '.join(svt['snapshots_with_older_or_newer']) or 'нет'}; пакеты снимка, которых нет в rosdistro на теге, — в "
-        f"{len(svt['snapshots_with_extra'])} снимках.",
-        f"- Разные версии на {' и '.join(res['arches'])} в одном снимке: "
-        + (", ".join(f"{s} — {n}" for s, n in res["arch_divergence"].items() if n) or "нет") + ".",
-        f"- Основной репозиторий ↔ снимок {main_id['snapshot']} (файл в файл, по версии и SHA-256): "
-        + "; ".join(f"{a}: {v['main']} и {v['snapshot']} пакетов, только в основном {v['only_main']}, только в снимке "
+        f"# Stage 1: check of the ROS 2 {res['distro'].capitalize()} archive (data of {res['collected'][:10]})", "",
+        f"Data: collect run {res['run_id']}, directory `data/{res['distro']}/{res['data']}`; "
+        f"collected {res['collected']}. rosdistro: HEAD `{res['rosdistro_head'][:12]}`, last tag "
+        f"`{res['distro']}/{res['last_tag']}`. Computed with `python -m rosrepro.check` ({res['tool']}).", "",
+        f"InRelease signatures checked: {sig['count']}, all valid: {'yes' if sig['all_ok'] else 'NO'}; Packages.gz hashes "
+        f"match InRelease: {'yes' if sig['hashes_all_ok'] else 'NO'}. The key of the main repository "
+        f"`{keys['ros']['fingerprint']}` is valid until {keys['ros']['expires'][:10]}, the snapshot key "
+        f"`{keys['snapshots']['fingerprint']}` until {keys['snapshots']['expires'][:10]}.", "",
+        "## Summary", "",
+        f"- Syncs (rosdistro tags): {cov['tags']}, snapshots: {cov['snapshots']}; syncs without a snapshot "
+        f"({len(cov['tag_only'])}): {', '.join(cov['tag_only']) or 'none'}; snapshots without a tag: {len(cov['snapshot_only'])}.",
+        f"- Snapshot against the tag of the same date: {_pct(svt['match_pct_min'])}–{_pct(svt['match_pct_max'])}% of the "
+        f"released packages match; missing from the snapshot: {svt['absent_min']}–{svt['absent_max']} packages; versions "
+        f"older or newer than the tag in the snapshots {', '.join(svt['snapshots_with_older_or_newer']) or 'none'}; "
+        f"snapshot packages missing from rosdistro at the tag in {len(svt['snapshots_with_extra'])} snapshots.",
+        f"- Different versions on {' and '.join(res['arches'])} in one snapshot: "
+        + (", ".join(f"{s}: {n}" for s, n in res["arch_divergence"].items() if n) or "none") + ".",
+        f"- Main repository against snapshot {main_id['snapshot']} (file by file, by version and SHA-256): "
+        + "; ".join(f"{a}: {v['main']} and {v['snapshot']} packages, only in main {v['only_main']}, only in the snapshot "
                     f"{v['only_snapshot']}" for a, v in main_id.items() if a != "snapshot") + ".",
-        f"- Одна версия — один файл: троек «пакет, версия, архитектура» {res['version_files']['triples']}, "
-        f"с несколькими файлами — {res['version_files']['with_several_files']}.",
-        f"- Сборки одной версии rosdistro: троек «пакет, версия rosdistro, архитектура» {res['source_builds']['triples']}, "
-        f"собраны больше одного раза — {res['source_builds']['several_builds']}, наибольшее число сборок — "
-        f"{res['source_builds']['max_builds']}.",
-        f"- Теги выпуска: пар «пакет, версия» {res['release_tags']['pairs']}; "
-        + ", ".join(f"{k} — {v}" for k, v in sorted(res["release_tags"]["status"].items()))
-        + f"; без тега, но с двоичными пакетами в архиве — {res['release_tags']['missing_with_binaries']} "
-        f"({', '.join(res['release_tags']['missing_with_binaries_repos']) or 'нет'}).", "",
-        "## Снимок, основной репозиторий и testing ↔ rosdistro", "",
-        "| Источник | Сверка с | Арх. | Выпущено | Совпадает | % | Старее | Новее | Нет | Лишние |",
+        f"- One version, one file: {res['version_files']['triples']} \"package, version, architecture\" triples, "
+        f"{res['version_files']['with_several_files']} with several files.",
+        f"- Builds of one rosdistro version: {res['source_builds']['triples']} \"package, rosdistro version, architecture\" "
+        f"triples, {res['source_builds']['several_builds']} built more than once, at most "
+        f"{res['source_builds']['max_builds']} builds.",
+        f"- Release tags: {res['release_tags']['pairs']} \"package, version\" pairs; "
+        + ", ".join(f"{k}: {v}" for k, v in sorted(res["release_tags"]["status"].items()))
+        + f"; without a tag but with binary packages in the archive: {res['release_tags']['missing_with_binaries']} "
+        f"({', '.join(res['release_tags']['missing_with_binaries_repos']) or 'none'}).", "",
+        "## Snapshots, main repository and testing against rosdistro", "",
+        "| Source | Compared with | Arch | Released | Match | % | Older | Newer | Missing | Extra |",
         "|---|---|---|---|---|---|---|---|---|---|"]
     for t in res["compare"]:
         lines.append(f"| {t['source']} | {t['ref']} | {t['arch']} | {t['released']} | {t['match']} | {_pct(t['match_pct'])} "
                      f"| {t['older']} | {t['newer']} | {t['absent']} | {t['extra']} |")
-    lines += ["", "«Лишние» — пакеты источника, которых нет в rosdistro на этой ссылке. Строки с расхождениями — "
-              "`mismatches.csv`.", "", "## Пересборки без изменения версии rosdistro", "",
-              "| С снимка | По снимок | Арх. | Версия rosdistro та же | Пакет пересобран | % |", "|---|---|---|---|---|---|"]
+    lines += ["", "Extra: packages of the source that rosdistro does not list at this reference. Rows with differences: "
+              "`mismatches.csv`.", "", "## Rebuilds without a change of the rosdistro version", "",
+              "| From snapshot | To snapshot | Arch | Same rosdistro version | Package rebuilt | % |", "|---|---|---|---|---|---|"]
     for r in res["rebuilds"]:
         lines.append(f"| {r['from']} | {r['to']} | {r['arch']} | {r['same_source']} | {r['rebuilt']} | "
                      f"{_pct(r['rebuilt_pct']) if r['rebuilt_pct'] is not None else '—'} |")
-    lines += ["", "Пакеты без тега выпуска — `release_tags_missing.csv`.", ""]
+    lines += ["", "Packages without a release tag: `release_tags_missing.csv`.", ""]
     return "\n".join(lines)
 
 
@@ -222,8 +222,8 @@ def write(res: dict, out: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m rosrepro.check", description=__doc__.splitlines()[0])
-    ap.add_argument("--data", required=True, help="каталог, записанный rosrepro.collect")
-    ap.add_argument("--out", required=True, help="каталог итогов")
+    ap.add_argument("--data", required=True, help="directory written by rosrepro.collect")
+    ap.add_argument("--out", required=True, help="results directory")
     a = ap.parse_args(argv)
     write(run(a.data), a.out)
     return 0

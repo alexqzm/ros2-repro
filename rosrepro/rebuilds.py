@@ -1,7 +1,7 @@
-"""Итоги этапов 2–3: пересборки пакетов фермы ROS (results.json из ветки ros2-data, см. ros2/rebuild/).
+"""Results of stages 2–3: rebuilds of ROS build farm packages (result.json files under data/, see rebuild/).
 
-    python -m rosrepro.rebuilds --results <каталог прогона в ros2-data> --out <каталог итогов>
-        [--stage 3] [--request <запрос с sampling.population_sizes>] [--causes <классы расхождений, JSON>]
+    python -m rosrepro.rebuilds --results <run directory under data/> --out <results directory>
+        [--stage 3] [--request <request with sampling.population_sizes>] [--causes <mismatch classes, JSON>]
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ OUTCOMES = ("bitwise", "deb_only", "differs", "failed")
 
 
 def outcome(r: dict) -> str:
-    """bitwise — пакет и его -dbgsym совпали; deb_only — совпал только пакет; differs; failed — не собран."""
+    """bitwise: the package and its -dbgsym match; deb_only: only the package matches; differs; failed: not built."""
     if r.get("status") != "ok" or not r.get("main") or r["main"].get("ours") is None:
         return "failed"
     if not r["main"]["identical"]:
@@ -31,7 +31,7 @@ def outcome(r: dict) -> str:
 
 
 def determinism(r: dict) -> str | None:
-    """Совпали ли две наши сборки; если нет — помогает ли PYTHONHASHSEED=0."""
+    """Whether our two builds match; if not, whether PYTHONHASHSEED=0 makes them match."""
     rep = r.get("repeat")
     if not rep:
         return None
@@ -39,7 +39,7 @@ def determinism(r: dict) -> str | None:
         return "deterministic"
     hs = r.get("hashseed")
     if hs and hs["run3_identical_to_run4"]:
-        return "hashseed"          # расхождение уходит при закреплённом PYTHONHASHSEED
+        return "hashseed"          # the difference goes away with a fixed PYTHONHASHSEED
     return "nondeterministic"
 
 
@@ -47,7 +47,7 @@ _PATH = re.compile(r"^(?:│ )*[├└]── (\./\S+)")
 
 
 def differing_files(diffoscope_text: str) -> list[str]:
-    """Пути файлов внутри пакета, которые различаются (строки дерева diffoscope вида ├── ./путь)."""
+    """Paths of the differing files inside the package (diffoscope tree lines such as ├── ./path)."""
     out = []
     for ln in diffoscope_text.splitlines():
         m = _PATH.match(ln.replace("│ ", "│ "))
@@ -104,8 +104,8 @@ def load(results_dir: str) -> list[dict]:
 
 
 def combine(dirs: list[str]) -> list[dict]:
-    """Итог по каждому пакету из нескольких прогонов: первый прогон, где пакет собран (status ok);
-    если нигде не собран — последняя попытка. В attempts — все прогоны пакета по порядку."""
+    """Result of each package over several runs: the first run in which it was built (status ok),
+    or the last attempt if it was never built. attempts lists all runs of the package in order."""
     best: dict = {}
     for d in dirs:
         for r in load(d):
@@ -139,13 +139,13 @@ def summary(rows: list[dict]) -> dict:
 
 
 def deb_identical(r: dict) -> bool:
-    """Совпал ли сам пакет (без -dbgsym) — основной показатель этапа 3."""
+    """Whether the package itself (without -dbgsym) matches: the main measure of stage 3."""
     return r["outcome"] in ("bitwise", "deb_only")
 
 
 def stratified(rows: list[dict], population_sizes: dict) -> dict:
-    """Стратифицированная оценка доли пакетов, совпавших побитово (без -dbgsym): веса слоёв N_h/N;
-    95-процентный интервал — нормальное приближение с поправкой на конечность слоя (1 - n_h/N_h)."""
+    """Stratified estimate of the share of packages that match bit for bit (without -dbgsym), stratum weights N_h/N;
+    95% interval from the normal approximation with the finite population correction (1 - n_h/N_h)."""
     total = sum(population_sizes.values())
     est = var = 0.0
     per = {}
@@ -165,51 +165,51 @@ def stratified(rows: list[dict], population_sizes: dict) -> dict:
 
 
 def _pct(x: float) -> str:
-    return "—" if x != x else f"{100 * x:.1f}".replace(".", ",")
+    return "—" if x != x else f"{100 * x:.1f}"
 
 
 def readme(rows: list[dict], s: dict, title: str, runs: list[str] = (), confirm: list[dict] = (),
            stage: int = 2) -> str:
     lo, hi = s["bitwise_wilson95"]
-    names = {"bitwise": "побитово", "deb_only": "только пакет", "differs": "не совпал", "failed": "не собран"}
-    lines = [f"# Этап {stage}: пересборка пакетов фермы ROS — {title}", "",
-             f"Итоги посчитаны `python -m rosrepro.rebuilds` ({s['tool']}). Прогоны (ветка `ros2-data`, "
-             f"`jazzy-rebuild/`): {', '.join(runs) or title}; итог пакета — из первого прогона, где он собран.",
-             "", "## Итоги", "",
-             f"- Пакетов: {s['targets']}; " + ", ".join(f"{names[o]} — {s['outcomes'][o]}" for o in OUTCOMES) + ".",
-             f"- Доля побитово воспроизводимых: {_pct(s['bitwise_share'])} %, 95-процентный интервал Уилсона "
-             f"{_pct(lo)} % … {_pct(hi)} %; среди собранных ({s['built']}) — {_pct(s['bitwise_share_of_built'])} %."]
+    names = {"bitwise": "bit for bit", "deb_only": "package only", "differs": "differs", "failed": "not built"}
+    lines = [f"# Stage {stage}: rebuild of ROS build farm packages ({title})", "",
+             f"Computed with `python -m rosrepro.rebuilds` ({s['tool']}). Runs (`data/jazzy-rebuild/`): "
+             f"{', '.join(runs) or title}; the result of a package comes from the first run in which it was built.",
+             "", "## Summary", "",
+             f"- Packages: {s['targets']}; " + ", ".join(f"{names[o]}: {s['outcomes'][o]}" for o in OUTCOMES) + ".",
+             f"- Share reproducible bit for bit: {_pct(s['bitwise_share'])}%, 95% Wilson interval "
+             f"{_pct(lo)}% to {_pct(hi)}%; among the built packages ({s['built']}): {_pct(s['bitwise_share_of_built'])}%."]
     if "stratified" in s:
         st = s["stratified"]
-        lines.append(f"- Стратифицированная оценка доли совпавших пакетов (веса слоёв N_h/N): {_pct(st['estimate'])} %, "
-                     f"95-процентный интервал {_pct(st['ci95_normal'][0])} % … {_pct(st['ci95_normal'][1])} % "
-                     "(нормальное приближение с поправкой на конечность слоя).")
+        lines.append(f"- Stratified estimate of the share of matching packages (stratum weights N_h/N): {_pct(st['estimate'])}%, "
+                     f"95% interval {_pct(st['ci95_normal'][0])}% to {_pct(st['ci95_normal'][1])}% "
+                     "(normal approximation with the finite population correction).")
     if confirm:
         c = s.get("bitwise_with_corrected_environment")
         if c:
-            lines.append(f"- С поправкой окружения (проверочные пересборки ниже): {c['k']} из {c['n']}, "
-                         f"{_pct(c['k'] / c['n'])} %, интервал Уилсона {_pct(c['wilson95'][0])} % … {_pct(c['wilson95'][1])} %.")
-    lines += ["- Две наши сборки: " + ", ".join(f"{k} — {v}" for k, v in sorted(s["determinism"].items(), key=str)) + ".",
-              f"- Окружение ROS восстановлено точно (нет пакетов ROS, собранных позже официального): {s['env_exact']} из {s['built']}.",
-              "- Исходники: " + ", ".join(f"{k} — {v}" for k, v in sorted(s["source_from"].items(), key=str)) + ".",
-              "", "## По слоям", "", "| Слой | Пакетов | Побитово | Только пакет | Не совпал | Не собран |", "|---|---|---|---|---|---|"]
+            lines.append(f"- With the environment corrected (confirming rebuilds below): {c['k']} of {c['n']}, "
+                         f"{_pct(c['k'] / c['n'])}%, Wilson interval {_pct(c['wilson95'][0])}% to {_pct(c['wilson95'][1])}%.")
+    lines += ["- Our two builds: " + ", ".join(f"{k}: {v}" for k, v in sorted(s["determinism"].items(), key=str)) + ".",
+              f"- ROS environment restored exactly (no ROS package built later than the official one): {s['env_exact']} of {s['built']}.",
+              "- Sources: " + ", ".join(f"{k}: {v}" for k, v in sorted(s["source_from"].items(), key=str)) + ".",
+              "", "## By stratum", "", "| Stratum | Packages | Bit for bit | Package only | Differs | Not built |", "|---|---|---|---|---|---|"]
     for k, v in s["by_stratum"].items():
         lines.append(f"| {k} | {v['n']} | {v['bitwise']} | {v['deb_only']} | {v['differs']} | {v['failed']} |")
     if "stratified" in s:
-        lines += ["", "Доли совпавших пакетов по слоям (N_h — размер слоя в совокупности):", "",
-                  "| Слой | N_h | n_h | Совпало | Доля | Интервал Уилсона |", "|---|---|---|---|---|---|"]
+        lines += ["", "Shares of matching packages by stratum (N_h: size of the stratum in the population):", "",
+                  "| Stratum | N_h | n_h | Matched | Share | Wilson interval |", "|---|---|---|---|---|---|"]
         for h, v in s["stratified"]["strata"].items():
-            lines.append(f"| {h} | {v['N']} | {v['n']} | {v['k']} | {_pct(v['share'])} % | "
-                         f"{_pct(v['wilson95'][0])} % … {_pct(v['wilson95'][1])} % |")
+            lines.append(f"| {h} | {v['N']} | {v['n']} | {v['k']} | {_pct(v['share'])}% | "
+                         f"{_pct(v['wilson95'][0])}% to {_pct(v['wilson95'][1])}% |")
     if s.get("hidden_inputs"):
-        lines += ["", "## Скрытые входы: классы расхождений", "",
-                  "Разметка — файл `causes.json` рядом с этим README; пакеты, совпавшие после поправки окружения, "
-                  "отнесены к своему классу.", "",
-                  "| Класс | Пакетов | Пакеты | Чем подтверждено |", "|---|---|---|---|"]
+        lines += ["", "## Hidden inputs: classes of mismatches", "",
+                  "The labels are in `causes.json` next to this README; packages that matched after the environment "
+                  "was corrected are counted in their class.", "",
+                  "| Class | Packages | Package names | Evidence |", "|---|---|---|---|"]
         for key, c in s["hidden_inputs"].items():
             pk = ", ".join(p.removeprefix("ros-jazzy-") for p in c["packages"])
             lines.append(f"| {key}: {c['title']} | {len(c['packages'])} | {pk} | {c['evidence']} |")
-    lines += ["", "## Пакеты", "", "| Пакет | Слой | Итог | Две сборки | ROS позже | Исходники | Прогон | Различаются |",
+    lines += ["", "## Packages", "", "| Package | Stratum | Result | Two builds | ROS later | Sources | Run | Differing files |",
               "|---|---|---|---|---|---|---|---|"]
     for r in sorted(rows, key=lambda r: (OUTCOMES.index(r["outcome"]), r["deb"])):
         diff = ", ".join(f"`{x}`" for x in r["differing_files"][:2]) + (" …" if len(r["differing_files"]) > 2 else "")
@@ -217,8 +217,8 @@ def readme(rows: list[dict], s: dict, title: str, runs: list[str] = (), confirm:
                      f"{r.get('installed_ros_built_later', '—')} | {r.get('source_from') or '—'} | "
                      f"{' → '.join(x.rsplit('-run', 1)[-1] for x in r.get('attempts', [r.get('run', '')]))} | {diff or '—'} |")
     if confirm:
-        lines += ["", "## Проверка сдвига зависимостей", "",
-                  "| Пакет | Снимок ROS для окружения | ROS позже | Итог | Две сборки |", "|---|---|---|---|---|"]
+        lines += ["", "## Check of dependency drift", "",
+                  "| Package | ROS snapshot for the environment | ROS later | Result | Two builds |", "|---|---|---|---|---|"]
         for r in confirm:
             lines.append(f"| {r['deb']} | {r.get('ros_snapshot')} | {r.get('installed_ros_built_later', '—')} | "
                          f"{names[r['outcome']]} | {r['determinism'] or '—'} |")
@@ -228,14 +228,14 @@ def readme(rows: list[dict], s: dict, title: str, runs: list[str] = (), confirm:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m rosrepro.rebuilds", description=__doc__.splitlines()[0])
     ap.add_argument("--results", action="append", required=True,
-                    help="каталог прогона; можно несколько: основной, затем повторы")
-    ap.add_argument("--confirm", action="append", default=[], help="каталог проверочного прогона")
+                    help="run directory; may be repeated: the main run, then the reruns")
+    ap.add_argument("--confirm", action="append", default=[], help="directory of a confirming run")
     ap.add_argument("--title", default=None)
-    ap.add_argument("--stage", type=int, default=2, help="номер этапа в заголовке README")
+    ap.add_argument("--stage", type=int, default=2, help="stage number in the README title")
     ap.add_argument("--request", default=None,
-                    help="запрос с sampling.population_sizes — для стратифицированной оценки и долей по слоям")
+                    help="request with sampling.population_sizes, for the stratified estimate and the shares by stratum")
     ap.add_argument("--causes", default=None,
-                    help="JSON с классами расхождений: {класс: {title, packages, evidence}}; копируется в --out")
+                    help="JSON with the mismatch classes: {class: {title, packages, evidence}}; copied to --out")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     rows = combine(a.results)
@@ -250,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
         known = {r["deb"] for r in rows}
         unknown = sorted(p for c in causes.values() for p in c["packages"] if p not in known)
         if unknown:
-            raise SystemExit(f"--causes: пакетов нет среди итогов: {', '.join(unknown)}")
+            raise SystemExit(f"--causes: packages not among the results: {', '.join(unknown)}")
         s["hidden_inputs"] = causes
     s["runs"] = [os.path.basename(os.path.normpath(d)) for d in a.results]
     s["confirm"] = [{k: r.get(k) for k in ("deb", "ros_snapshot", "outcome", "determinism", "installed_ros_built_later")}
@@ -259,11 +259,11 @@ def main(argv: list[str] | None = None) -> int:
     for r in rows:
         if r["outcome"] == "differs":
             if r["determinism"] == "hashseed":
-                c = "rosidl: порядок обхода множества (PYTHONHASHSEED)"
+                c = "rosidl: set iteration order (PYTHONHASHSEED)"
             elif (r.get("installed_ros_built_later") or 0) > 0:
-                c = "сдвиг зависимостей ROS (снимок окружения)"
+                c = "ROS dependency drift (environment snapshot)"
             else:
-                c = "другое"
+                c = "other"
             s["causes"].setdefault(c, []).append(r["deb"])
     k = s["outcomes"]["bitwise"] + sum(1 for r in confirm if r["outcome"] == "bitwise")
     s["bitwise_with_corrected_environment"] = {"k": k, "n": s["targets"], "wilson95": wilson(k, s["targets"])}

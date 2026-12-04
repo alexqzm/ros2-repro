@@ -1,4 +1,4 @@
-"""Сравнение версий Debian по алгоритму dpkg (lib/dpkg/version.c: verrevcmp)."""
+"""Comparison of Debian versions with the dpkg algorithm (lib/dpkg/version.c: verrevcmp)."""
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def _verrevcmp(a: str, b: str) -> int:
 
 
 def parse(version: str) -> tuple[int, str, str]:
-    """(эпоха, версия исходников, ревизия Debian)."""
+    """(epoch, upstream version, Debian revision)."""
     epoch = 0
     if ":" in version:
         e, version = version.split(":", 1)
@@ -61,7 +61,7 @@ def parse(version: str) -> tuple[int, str, str]:
 
 
 def compare(a: str, b: str) -> int:
-    """-1, 0 или 1, как dpkg --compare-versions."""
+    """-1, 0 or 1, like dpkg --compare-versions."""
     ea, ua, ra = parse(a)
     eb, ub, rb = parse(b)
     if ea != eb:
@@ -71,9 +71,9 @@ def compare(a: str, b: str) -> int:
 
 
 def split_ros(deb_version: str, codename: str) -> tuple[str | None, str | None]:
-    """Версия пакета фермы ROS: «<версия rosdistro><кодовое имя>.<ГГГГММДД>.<ЧЧММСС>».
+    """Version of a ROS build farm package: "<rosdistro version><codename>.<YYYYMMDD>.<HHMMSS>".
 
-    Возвращает (версию rosdistro, отметку времени) или (None, None), если строка не такого вида.
+    Returns (rosdistro version, timestamp), or (None, None) if the string has another form.
     """
     m = re.fullmatch(rf"(.+?){re.escape(codename)}\.(\d{{8}}\.\d{{6}})", deb_version)
     return (m.group(1), m.group(2)) if m else (None, None)

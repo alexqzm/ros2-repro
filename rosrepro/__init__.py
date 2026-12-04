@@ -1,3 +1,3 @@
-"""rosrepro — воспроизводимость бинарных пакетов ROS 2 (пилот к ardupilot-repro)."""
+"""rosrepro: independent rebuild verification of ROS 2 binary packages."""
 
-__version__ = "0.0.2"
+__version__ = "0.1.0"
