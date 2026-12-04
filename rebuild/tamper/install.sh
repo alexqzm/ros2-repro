@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Stage 4 (see README.md): install test in a container, started by case.sh.
-#   MODE=prepare  with the Ubuntu snapshot and the ROS snapshot, download (only) the package and its
-#                 dependencies; the ROS packages among them, except the package itself, go to /out/ros-debs
-#                 so that case.sh can put them into the test repository next to the tampered package.
+#   MODE=prepare  with the Ubuntu snapshot and the ROS snapshot, write to /out/uris.txt the URLs of the
+#                 package and all its dependencies; case.sh downloads them in parallel into the apt cache
+#                 (snapshot.ubuntu.com is slow over one connection) and puts the ROS packages among them,
+#                 except the package itself, into the test repository next to the tampered package.
 #   MODE=install  with the Ubuntu snapshot and the test repository /stage4/$REPO as the only source of ROS
 #                 packages, trusting only the key /stage4/trusted-key.gpg, install the package and record
-#                 what apt did, the hashes of the installed files and the traces of the payload.
+#                 what apt did, the hashes of the installed files and the traces of the payload. The apt
+#                 cache filled by case.sh holds the Ubuntu packages, so nothing is downloaded again.
 # Input: /stage4/env (variables); output: /out.
 set -uo pipefail
 . /stage4/env
@@ -24,19 +26,12 @@ if [ "$MODE" = prepare ]; then
     echo "deb [signed-by=/etc/apt/keyrings/ros-snapshots.gpg] $ROS_SNAPSHOT_URL $CODENAME main" \
         > /etc/apt/sources.list.d/ros.list
     if ! apt-get update -q > /out/update.log 2>&1; then tail -n 20 /out/update.log; exit 1; fi
-    if ! apt-get install -q -y --download-only --no-install-recommends "$DEB=$VER" > /out/download.log 2>&1; then
-        tail -n 30 /out/download.log
+    if ! apt-get install -q -y --print-uris --no-install-recommends "$DEB=$VER" > /out/uris.log 2>&1; then
+        tail -n 30 /out/uris.log
         exit 1
     fi
-    mkdir -p /out/ros-debs
-    for f in /var/cache/apt/archives/ros-*.deb; do
-        [ -e "$f" ] || continue
-        case "$(basename "$f")" in
-            "${DEB}_"*) ;;
-            *) cp "$f" /out/ros-debs/ ;;
-        esac
-    done
-    echo "ROS dependencies: $(find /out/ros-debs -name '*.deb' | wc -l)"
+    grep "^'" /out/uris.log > /out/uris.txt
+    echo "packages to download: $(grep -c "" /out/uris.txt)"
 else
     echo "deb [signed-by=/stage4/trusted-key.gpg] file:/stage4/$REPO ./" > /etc/apt/sources.list.d/stage4.list
     apt-get update -q > /out/update.log 2>&1

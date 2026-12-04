@@ -221,24 +221,33 @@ def make_repo(debs, repo, home, uid):
     return {"repo": repo, "packages": [os.path.basename(d) for d in debs]}
 
 
+def _listing_path(line):
+    m = re.search(r"(\./\S*)(?: -> .*)?$", line)
+    return m.group(1) if m else line
+
+
 def differing(report_text):
-    """Files whose content differs in a diffoscope report of two .deb files, and whether the report shows
-    nothing else than modification times in the tar listings (the same test as rosrepro.verification)."""
-    files = sorted({m.group(1) for ln in report_text.splitlines()
-                    if (m := _PATH.match(ln)) and m.group(1) != "./md5sums"})
-    if "Max text output size reached" in report_text:
-        return files, False
-    minus, plus = [], []
+    """Files that differ in a diffoscope report of two .deb files: files with different content, and files
+    that the tar listings show as added, removed or changed in anything but the modification time (mode,
+    owner, size). Second value: whether nothing else than modification times differs (the same test as
+    rosrepro.verification)."""
+    files = {m.group(1) for ln in report_text.splitlines()
+             if (m := _PATH.match(ln)) and m.group(1) != "./md5sums"}
+    other = "Max text output size reached" in report_text
+    minus, plus = {}, {}
     for ln in report_text.splitlines():
         m = re.match(r"^((?:│ )+)([-+])(.*)$", ln)
         if m:
             if m.group(1).count("│") >= 3:
-                (minus if m.group(2) == "-" else plus).append(_TS.sub("<mtime>", m.group(3)))
+                entry = _TS.sub("<mtime>", m.group(3))
+                (minus if m.group(2) == "-" else plus)[_listing_path(entry)] = entry
             continue
         m = re.match(r"^((?:│ )*)[├└]── (.*)$", ln)
         if m and m.group(1).count("│") >= 1 and not re.match(r"(file list|stat \{\}|data\.tar|control\.tar)", m.group(2)):
-            return files, False
-    return files, not files and minus == plus
+            other = True
+    files |= {p for p in set(minus) | set(plus) if minus.get(p) != plus.get(p)}
+    files = sorted(files)
+    return files, not files and not other
 
 
 def diffoscope(a, b, report):

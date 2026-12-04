@@ -72,15 +72,26 @@ UBUNTU_SNAPSHOT='$(j .install_ubuntu_snapshot)'
 ROS_SNAPSHOT_URL='http://snapshots.ros.org/$(j .distro)/$(j .snapshot)/ubuntu'
 EOF
 IMG=$(jq -r .image_digest "$OUT/verify/result.json")
+CACHE="$OUT/apt-archives"
+mkdir -p "$CACHE/partial"
 run() {   # $1: mode, $2: output directory, $3: repository under /stage4
     mkdir -p "$2"
     docker run --rm --network=host -e MODE="$1" -e REPO="${3:-}" \
-        -v "$HERE:/rebuild:ro" -v "$S4:/stage4:ro" -v "$2:/out" \
+        -v "$HERE:/rebuild:ro" -v "$S4:/stage4:ro" -v "$2:/out" -v "$CACHE:/var/cache/apt/archives" \
         -v /etc/ssl/certs/ca-certificates.crt:/host-ca.crt:ro "$IMG" bash /rebuild/tamper/install.sh
 }
 run prepare "$OUT/install-prepare"
+python3 "$HERE/prefetch.py" "$OUT/install-prepare/uris.txt" "$CACHE" 12 | tee "$OUT/install-prepare/prefetch.log"
+mkdir -p "$OUT/ros-debs"
+for f in "$CACHE"/ros-*.deb; do
+    case "$(basename "$f")" in
+        "${DEB}_"*) rm -f "$f" ;;       # the official package itself: only the tampered one may be installed
+        *) cp "$f" "$OUT/ros-debs/" ;;
+    esac
+done
 KEYS=$(mktemp -d)
-DEPS=("$OUT"/install-prepare/ros-debs/*.deb)
+DEPS=("$OUT"/ros-debs/*.deb)
+echo "ROS dependencies in the test repository: ${#DEPS[@]}"
 python3 "$HERE/tamper/tamper.py" repo "$TAMPERED" "${DEPS[@]}" --dir "$S4/repo" \
     --gnupghome "$KEYS/trusted" --uid "ros2-repro stage 4 test key" > /dev/null
 python3 "$HERE/tamper/tamper.py" repo "$TAMPERED" "${DEPS[@]}" --dir "$S4/repo-untrusted" \

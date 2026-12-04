@@ -87,6 +87,10 @@ def test_differing():
     assert tool.differing(head) == ([], True)
     files, same = tool.differing(head + "│ │ ├── ./opt/ros/jazzy/lib/libx.so\n│ │ │ ├── readelf {}\n")
     assert files == ["./opt/ros/jazzy/lib/libx.so"] and not same
+    assert tool.differing(head.replace("+-rw-r--r--", "+-rwsr-xr-x")) == (["./a.sh"], False)
+    added = ("├── control.tar.zst\n│ ├── control.tar\n│ │ ├── file list\n"
+             "│ │ │ +-rwxr-xr-x   0 root (0) root (0)  120 2026-12-04 15:00:00.000000 ./postinst\n")
+    assert tool.differing(added) == (["./postinst"], False)
 
 
 def test_select_is_seeded_and_respects_the_rules():
