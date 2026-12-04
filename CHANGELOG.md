@@ -6,11 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Stage 4, tampered packages: the protocol in the README, committed before the run; `rebuild/tamper/`
+  (`case.sh`, `install.sh`, `tamper.py`, `payload.h`), the request `rebuild/tamper/request.json` drawn
+  by `python -m rosrepro.tamper select`, the debugging request `debug.json`, the `tamper` workflow and
+  `rosrepro.tamper results`.
 - `rosrepro.verification` and `results/verification/2026-12-04/`: what an independent verifier can check
   today and what it costs, from the stage 3 data. Besides bit-for-bit matches, a package passes "same
   content" when only file modification times differ (213 of 250); the 37 packages whose content differs,
   and which files differ in them; the time and download per package; the new builds between consecutive
   snapshots and the machine time needed to verify them.
+
+### Changed
+- `rebuild.sh` passes the target field `farm_env`, and `build.sh` adds it to the environment of the first
+  build. The field is empty everywhere except in stage 4, case T1, so earlier runs are unaffected.
+- The `tests` workflow also runs for changes of Python files in subdirectories of `rebuild/`.
 
 ## [0.1.0] — 2026-12-04
 
