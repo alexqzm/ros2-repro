@@ -2,6 +2,9 @@ cff-version: 1.2.0
 message: "If you use this data or tool, please cite it as below."
 title: "ros2-repro: independent rebuild verification of ROS 2 binary packages"
 type: software
+version: 0.1.0
+date-released: 2026-12-04
+doi: 10.5281/zenodo.24836655
 license: Apache-2.0
 repository-code: "https://github.com/alexqzm/ros2-repro"
 authors:

@@ -3,7 +3,11 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0 the formats of requests and results may change.
 
+## [Unreleased]
+
 ## [0.1.0] — 2026-12-04
+
+Zenodo archive of the release: [doi:10.5281/zenodo.24836655](https://doi.org/10.5281/zenodo.24836655).
 
 First version of the standalone repository. The study began on the branches `ros2-pilot` (code) and
 `ros2-data` (raw data) of [alexqzm/ardupilot-repro](https://github.com/alexqzm/ardupilot-repro); both
