@@ -1,0 +1,170 @@
+# Stage 4: tampered packages (see README.md). One job per case of the request: the verifier's rebuild,
+# the tampered package, a test repository signed with a new key, apt's install test and the verifier's
+# verdict (rebuild/tamper/case.sh). The summary of each case (case.json, diffoscope reports, apt logs; no
+# packages) is the artifact meta-<case>; on main, collect commits them to
+# data/jazzy-tamper/<request name>-run<run id>.
+# On a pull request the workflow runs the debugging request rebuild/tamper/debug.json and commits nothing.
+# On main it runs rebuild/tamper/request.json: started by a push that changes it, or by hand.
+name: tamper
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - rebuild/tamper/request.json
+  pull_request:
+    paths:
+      - rebuild/**
+      - .github/workflows/tamper.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    # not on the push that creates main
+    if: github.event_name != 'push' || github.event.before != '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-24.04
+    outputs:
+      cases: ${{ steps.m.outputs.cases }}
+      request: ${{ steps.m.outputs.request }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: m
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then REQ=rebuild/tamper/debug.json; else REQ=rebuild/tamper/request.json; fi
+          echo "request=$REQ" >> "$GITHUB_OUTPUT"
+          echo "cases=$(jq -c '[.cases[].id]' "$REQ")" >> "$GITHUB_OUTPUT"
+
+  case:
+    needs: matrix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.matrix.outputs.cases) }}
+    env:
+      ID: ${{ matrix.id }}
+      REQ: ${{ needs.matrix.outputs.request }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: diffoscope
+        # as in rebuild.yml: the time is limited, and a failed attempt is retried twice
+        timeout-minutes: 20
+        run: |
+          for i in 1 2 3; do
+            if timeout 300 sudo apt-get update -q -o Acquire::http::Timeout=30 -o Acquire::Retries=3 &&
+               timeout 600 sudo apt-get install -q -y --no-install-recommends -o Acquire::http::Timeout=30 diffoscope-minimal; then
+              exit 0
+            fi
+            echo "installing diffoscope: attempt $i failed"
+            sudo dpkg --configure -a || true
+            sleep 10
+          done
+          exit 1
+      - name: Case
+        run: |
+          jq --arg id "$ID" '. as $r | ($r.cases[] | select(.id == $id)) + {request: $r.name, snapshot: $r.snapshot,
+            distro: $r.distro, codename: $r.codename, arch: $r.arch, install_ubuntu_snapshot: $r.install_ubuntu_snapshot}' \
+            "$REQ" > "$RUNNER_TEMP/case.json"
+          bash rebuild/tamper/case.sh "$RUNNER_TEMP/case.json" "$RUNNER_TEMP/out/$ID"
+          cat "$RUNNER_TEMP/out/$ID/case.json"
+      - name: Logs on failure
+        if: failure()
+        run: |
+          for f in "$RUNNER_TEMP"/out/"$ID"/verify/*.log "$RUNNER_TEMP"/out/"$ID"/farm/*.log \
+                   "$RUNNER_TEMP"/out/"$ID"/install-*/*.log; do
+            if [ -f "$f" ]; then echo "== $f"; tail -n 40 "$f"; fi
+          done
+      - name: Summary for data/
+        if: always()
+        run: |
+          d="$RUNNER_TEMP/out/$ID"; m="$RUNNER_TEMP/meta/$ID"
+          mkdir -p "$m"
+          cp "$RUNNER_TEMP/case.json" "$m/request-case.json" 2> /dev/null || true
+          for f in case.json tamper.json diffoscope-tampered.txt diffoscope-official.txt; do
+            if [ -f "$d/$f" ]; then cp "$d/$f" "$m/"; fi
+          done
+          for r in verify farm; do
+            if [ -f "$d/$r/result.json" ]; then cp "$d/$r/result.json" "$m/$r-result.json"; fi
+          done
+          for i in prepare trusted untrusted; do
+            if [ -d "$d/install-$i" ]; then
+              mkdir -p "$m/install-$i"
+              find "$d/install-$i" -maxdepth 1 -type f -exec cp {} "$m/install-$i/" \;
+              gzip -9 -n "$m/install-$i"/*.log 2> /dev/null || true
+            fi
+          done
+          if [ -f "$d/stage4/repo/InRelease" ]; then cp "$d/stage4/repo/InRelease" "$m/test-repository-InRelease"; fi
+          du -sh "$m"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: meta-${{ matrix.id }}
+          path: ${{ runner.temp }}/meta/${{ matrix.id }}
+          retention-days: 90
+          if-no-files-found: warn
+
+  collect:
+    needs: [matrix, case]
+    if: always() && needs.matrix.result == 'success' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write      # only to commit the results to main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: src
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: meta-*
+          path: ${{ runner.temp }}/res
+      - name: Commit the results to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          NAME=$(jq -r .name src/rebuild/tamper/request.json)
+          DEST="data/jazzy-tamper/${NAME}-run${GITHUB_RUN_ID}"
+          STAGE="$RUNNER_TEMP/stage"
+          mkdir -p "$STAGE"
+          cp src/rebuild/tamper/request.json "$STAGE/request.json"
+          for d in "$RUNNER_TEMP"/res/meta-*; do
+            [ -d "$d" ] || continue
+            id=${d##*/meta-}
+            mkdir -p "$STAGE/$id"
+            cp -a "$d"/. "$STAGE/$id/"
+          done
+          jq -s '.' "$STAGE"/*/case.json > "$STAGE/cases.json" || echo '[]' > "$STAGE/cases.json"
+          SUMMARY=$(jq -r 'map("\(.id) \(.deb): apt installs=\(.apt.trusted_key.install_rc == 0), verifier accepts=\(.verifier.accepts_same_content)") | join("\n")' "$STAGE/cases.json")
+          git init -q "$RUNNER_TEMP/data"
+          cd "$RUNNER_TEMP/data"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898181+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # main may move while the jobs run: commit on top of the current main and retry if the push is rejected
+          for attempt in 1 2 3 4 5; do
+            git fetch -q --depth=1 origin main
+            git checkout -q -f -B main FETCH_HEAD
+            mkdir -p "$DEST"
+            cp -a "$STAGE"/. "$DEST"/
+            git add "$DEST"
+            git commit -q -m "tamper: ${NAME}, run ${GITHUB_RUN_ID}" -m "$SUMMARY" -m "Builder: ${GITHUB_REPOSITORY}@${GITHUB_SHA}"
+            if git push -q origin HEAD:refs/heads/main; then
+              echo "results: main, directory ${DEST}"
+              echo "$SUMMARY"
+              exit 0
+            fi
+            sleep $((attempt * 20))
+          done
+          echo "could not push the results to main" >&2
+          exit 1

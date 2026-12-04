@@ -1,0 +1,98 @@
+{
+ "name": "jazzy-tamper-debug",
+ "created": "2026-12-04",
+ "distro": "jazzy",
+ "codename": "noble",
+ "arch": "amd64",
+ "snapshot": "2026-11-16",
+ "install_ubuntu_snapshot": "20261117T000000Z",
+ "note": "pipeline debugging on pull requests only: packages of the pilot request pilot-3 (2026-12-03), excluded from the stage 4 selection; never committed to data/",
+ "cases": [
+  {
+   "id": "T1",
+   "method": "farm-flags",
+   "attack": "A1: compromised build farm",
+   "target": {
+    "deb": "ros-jazzy-rcpputils",
+    "version": "2.11.4-1noble.20261031.122131",
+    "filename": "pool/main/r/ros-jazzy-rcpputils/ros-jazzy-rcpputils_2.11.4-1noble.20261031.122131_amd64.deb",
+    "sha256": "a5ffdcb8256261707d07a4ab90bb9ce767354fdada251db8dd96729202dca2d9",
+    "size": 55746,
+    "dbgsym": {
+     "filename": "pool/main/r/ros-jazzy-rcpputils/ros-jazzy-rcpputils-dbgsym_2.11.4-1noble.20261031.122131_amd64.deb",
+     "sha256": "62c8ee6eafa8aa97ccd56acf0bdf26bb4c96e5d615931f04a8aa776f40f0f006",
+     "size": 214336
+    },
+    "rosdistro_version": "2.11.4-1",
+    "release_url": "https://github.com/ros2-gbp/rcpputils-release.git",
+    "repo": "rcpputils",
+    "package": "rcpputils",
+    "stratum": "compiled"
+   },
+   "farm_env": "DEB_CFLAGS_APPEND=-include/rebuild/tamper/payload.h DEB_CXXFLAGS_APPEND=-include/rebuild/tamper/payload.h"
+  },
+  {
+   "id": "T2",
+   "method": "patch-elf",
+   "attack": "A3: substitution in building or at a sync",
+   "target": {
+    "deb": "ros-jazzy-rcpputils",
+    "version": "2.11.4-1noble.20261031.122131",
+    "filename": "pool/main/r/ros-jazzy-rcpputils/ros-jazzy-rcpputils_2.11.4-1noble.20261031.122131_amd64.deb",
+    "sha256": "a5ffdcb8256261707d07a4ab90bb9ce767354fdada251db8dd96729202dca2d9",
+    "size": 55746,
+    "dbgsym": {
+     "filename": "pool/main/r/ros-jazzy-rcpputils/ros-jazzy-rcpputils-dbgsym_2.11.4-1noble.20261031.122131_amd64.deb",
+     "sha256": "62c8ee6eafa8aa97ccd56acf0bdf26bb4c96e5d615931f04a8aa776f40f0f006",
+     "size": 214336
+    },
+    "rosdistro_version": "2.11.4-1",
+    "release_url": "https://github.com/ros2-gbp/rcpputils-release.git",
+    "repo": "rcpputils",
+    "package": "rcpputils",
+    "stratum": "compiled"
+   }
+  },
+  {
+   "id": "T3",
+   "method": "postinst",
+   "attack": "A2: stolen signing key, package served from a mirror",
+   "target": {
+    "deb": "ros-jazzy-launch",
+    "version": "3.4.13-1noble.20261025.200209",
+    "filename": "pool/main/r/ros-jazzy-launch/ros-jazzy-launch_3.4.13-1noble.20261025.200209_amd64.deb",
+    "sha256": "0cdbb14bc669ccaac60f3514dffc73130c8986747aaf846f48dbd17a1cd3b111",
+    "size": 204822,
+    "dbgsym": null,
+    "rosdistro_version": "3.4.13-1",
+    "release_url": "https://github.com/ros2-gbp/launch-release.git",
+    "repo": "launch",
+    "package": "launch",
+    "stratum": "python"
+   }
+  },
+  {
+   "id": "T4",
+   "method": "patch-elf",
+   "attack": "A3 on a package in the blind spot",
+   "target": {
+    "deb": "ros-jazzy-std-msgs",
+    "version": "5.3.8-1noble.20261105.053803",
+    "filename": "pool/main/r/ros-jazzy-std-msgs/ros-jazzy-std-msgs_5.3.8-1noble.20261105.053803_amd64.deb",
+    "sha256": "ed057bc63e045937738df830c6ccdfecf82debb3876070c10248355ae62901f2",
+    "size": 236070,
+    "dbgsym": {
+     "filename": "pool/main/r/ros-jazzy-std-msgs/ros-jazzy-std-msgs-dbgsym_5.3.8-1noble.20261105.053803_amd64.deb",
+     "sha256": "cc182277802b75b83213e713827af8fc4ca9c93bb80f787b4c34029234ea72b9",
+     "size": 2733450
+    },
+    "rosdistro_version": "5.3.8-1",
+    "release_url": "https://github.com/ros2-gbp/common_interfaces-release.git",
+    "repo": "common_interfaces",
+    "package": "std_msgs",
+    "stratum": "interfaces"
+   },
+   "file_glob": "*__rosidl_generator_c.so"
+  }
+ ]
+}

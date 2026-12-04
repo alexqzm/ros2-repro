@@ -70,7 +70,8 @@ build() {   # $1: directory for the results, $2: extra environment variables
 }
 
 start=$(date +%s)
-build /io/run1 ""
+# FARM_ENV is empty except in stage 4, case T1, where it simulates a compromised farm (rebuild/tamper/)
+build /io/run1 "${FARM_ENV:-}"
 echo $(( $(date +%s) - start )) > /io/build_seconds
 if [ "${REPEAT:-0}" = 1 ]; then
     rm -rf "/tmp/binarydeb/$SRCDIR"

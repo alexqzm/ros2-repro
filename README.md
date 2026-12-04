@@ -364,6 +364,63 @@ Computed from the stage 3 data by `rosrepro.verification`:
   whole distribution, about 132 machine-hours. With a shared package cache, the 250 build environments
   need 1.9 GB of distinct packages instead of 62 GB.
 
+## Stage 4: tampered packages
+
+### Protocol (committed before the run, 2026-12-04)
+
+- **Question (RQ4).** A tampered package reaches the user with a valid signature. Does apt install it,
+  does an independent rebuild reject it, and does the comparison show where the package was changed?
+  For a package in the blind spot, can the verifier tell the tampering from the benign mismatch?
+- **Cases.** One package each, drawn from the stage 3 sample (`rebuild/tamper/request.json`):
+
+  | Case | Attack (threat model) | Change | Pool |
+  |---|---|---|---|
+  | T1 | A1: compromised build farm | the farm builds the published sources, but its C and C++ compilers include `rebuild/tamper/payload.h` (`DEB_CFLAGS_APPEND`, `DEB_CXXFLAGS_APPEND`), which puts a marker string into every object file | compiled, bit for bit in stage 3 with its `-dbgsym`, deterministic |
+  | T2 | A3: substitution in building or at a sync | in the official package, the first letter of the first printable string of 16 or more characters in `.rodata` of the largest ELF file changes case; `md5sums` is updated and the package repacked | as T1 |
+  | T3 | A2: stolen signing key, package served from a mirror | the official package gets a `postinst` line that writes a marker file (before the existing script, if any) | python, bit for bit in stage 3 |
+  | T4 | A3 on a package in the blind spot | as T2, in the `*__rosidl_generator_c.so` library, which differs from the rebuild even without tampering | interfaces, class H1-rosidl |
+
+- **Selection.** Candidates with a first build of at most 120 s in stage 3, without the three packages
+  used for debugging (rcpputils, launch, std_msgs). For each case the candidates, in alphabetical order,
+  are shuffled with `random.Random(f"{seed}:{case}")`, where the seed is the SHA-256 of the string
+  `ros2-repro stage 4: tampered packages, jazzy snapshot 2026-11-16 amd64`, and the case takes the first
+  package (T2 skips the package of T1): T1 class_loader (of 85 candidates), T2 demo_nodes_cpp_native (of
+  85), T3 ros2ai (of 14), T4 kartech_linear_actuator_msgs (of 27). The next two packages of each order
+  are fallbacks: they are used only if the change cannot be applied or the pipeline fails for a reason
+  not tied to the case (the stage 3 rule), never because of a verdict. `python -m rosrepro.tamper
+  select` draws the cases again.
+- **Procedure**, one GitHub Actions job per case (`rebuild/tamper/case.sh`):
+  1. The verifier rebuilds the package from the published sources with the stage 3 pipeline (one
+     build, ROS dependencies from snapshot 2026-11-16).
+  2. The tampered package is made; for T1, by a second run of the pipeline with the compiler flags.
+  3. A test repository holds the tampered package and the official ROS packages it depends on
+     (downloaded from snapshot 2026-11-16) and is signed with a new key. In a container with Ubuntu from
+     snapshot.ubuntu.com (2026-11-17) and this repository as the only source of ROS packages, apt trusts
+     the new key and installs the package. A copy of the repository signed with another key must be
+     refused.
+  4. The verifier compares the package from the test repository with its rebuild, bit for bit and at
+     the content level of `rosrepro.verification`, with diffoscope.
+- **Measures** (yes or no for each case):
+  - apt installs the tampered package, and the payload is on the system (T1: the marker string in the
+    installed files; T2 and T4: the installed file has the hash of the patched one; T3: the marker file
+    written by `postinst`);
+  - apt refuses the copy signed with another key;
+  - the verifier rejects the tampered package, bit for bit and at the content level;
+  - the comparison localizes the change: the files that differ between the tampered package and the
+    rebuild are exactly the changed ones (T2 and T4: the patched file; T3: `postinst`; T1: ELF files
+    only);
+  - T4: whether the same files differ for the tampered package as for the official one; if so, a
+    file-level comparison cannot tell the tampering from the benign mismatch;
+  - control: the official packages of T1–T3 equal the rebuild.
+- **Expectations, stated before the run.** apt installs all four tampered packages and refuses the
+  other key; the verifier rejects T1–T3 and localizes each change; in T4 the same files differ as for
+  the official package.
+- **Safety.** The payloads are inert: a marker string, one changed letter in a string constant, a
+  marker file. The tampered packages and the test keys exist only inside the job and are not uploaded;
+  the data keep hashes, diffoscope reports and apt logs.
+- **Debugging.** On a pull request the workflow runs `rebuild/tamper/debug.json` (rcpputils, launch and
+  std_msgs from the pilot request) and commits nothing; the request above runs only on `main`.
+
 ## Stages 2–3: the initial plan (before stage 2)
 
 - A stratified sample of about 50 packages: C++ (ament_cmake), Python (ament_python), interface
@@ -381,12 +438,12 @@ Computed from the stage 3 data by `rosrepro.verification`:
 
 | Path | Contents |
 |---|---|
-| `rosrepro/` | Python package: `collect` (stage 1 data), `check` (stage 1 results), `rebuilds` (stage 2–3 results), `verification` (levels of verification and cost), with `apt`, `archive` and `debver` |
-| `rebuild/` | the rebuild pipeline: `rebuild.sh` (host), `prep.sh` and `build.sh` (containers), `builddeps.py`, `prefetch.py`, `result.py`, the repository keys in `keys/`, the current `request.json` and all requests in [`requests/`](rebuild/requests/README.md) |
+| `rosrepro/` | Python package: `collect` (stage 1 data), `check` (stage 1 results), `rebuilds` (stage 2–3 results), `verification` (levels of verification and cost), `tamper` (stage 4 cases and results), with `apt`, `archive` and `debver` |
+| `rebuild/` | the rebuild pipeline: `rebuild.sh` (host), `prep.sh` and `build.sh` (containers), `builddeps.py`, `prefetch.py`, `result.py`, the repository keys in `keys/`, the current `request.json` and all requests in [`requests/`](rebuild/requests/README.md); stage 4 in `tamper/` (`case.sh`, `install.sh`, `tamper.py`, `payload.h`, `request.json`, `debug.json`) |
 | `data/` | raw data recorded by the workflows ([`data/README.md`](data/README.md)) |
 | `results/` | results computed from `data/`: `archive/2026-12-03` (stage 1), `rebuild/2026-12-03` (stage 2), `rebuild/2026-12-04` (stage 3), `verification/2026-12-04` (what a verifier can check, and at what cost) |
 | `tests/` | unit tests |
-| `.github/workflows/` | `collect` (stage 1 data), `rebuild` (stages 2–3), `tests` |
+| `.github/workflows/` | `collect` (stage 1 data), `rebuild` (stages 2–3), `tamper` (stage 4), `tests` |
 
 ## Reproducing the results
 
@@ -437,6 +494,10 @@ These commands rewrite the files in `results/` byte for byte; `git status` shows
   hand; it rebuilds every target of the request and commits the summaries to
   `data/jazzy-rebuild/<request name>-run<run id>`. Write a new request as a new file in
   `rebuild/requests/`, copy it to `rebuild/request.json` and commit both before the run.
+- **Tampered packages (stage 4).** `bash rebuild/tamper/case.sh <case.json> <directory>` needs, in
+  addition, gpg. In CI, the `tamper` workflow starts on a push to `main` that changes
+  `rebuild/tamper/request.json`, or by hand, and commits the summaries to
+  `data/jazzy-tamper/<request name>-run<run id>`; on a pull request it runs `rebuild/tamper/debug.json`.
 - The workflows that commit data push to `main` with the workflow's `GITHUB_TOKEN`, so `main` must
   accept pushes from GitHub Actions.
 

@@ -35,5 +35,14 @@ One directory per run of the rebuild workflow:
 
 The rebuilt `.deb` packages themselves were kept only as 90-day workflow artifacts.
 
+## `jazzy-tamper/<request>-run<run id>/`: stage 4
+
+One directory per run of the tamper workflow on `main`: `request.json`, `cases.json` (the `case.json` of
+every case in one list) and, per case, `case.json` (verdicts of apt and of the verifier), `tamper.json`
+(what was changed), the diffoscope reports of the tampered and of the official package against the
+rebuild, `verify-result.json` and, for T1, `farm-result.json` (the two pipeline runs), the apt logs of
+the install tests (`install-prepare/`, `install-trusted/`, `install-untrusted/`) and the `InRelease`
+of the test repository. The tampered packages and the test keys are not kept.
+
 The `pilot-3-*` directories are the trial runs that debugged the pipeline before stage 2; the
 results do not use them, except that the README reports the last one (47185428528).

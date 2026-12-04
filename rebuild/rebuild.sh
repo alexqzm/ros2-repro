@@ -69,6 +69,7 @@ BUILDING_URL='http://repo.ros2.org/ubuntu/building'
 BUILD_UID='$BUILD_UID'
 BUILD_TZ='$BUILD_TZ'
 REPEAT='$(j 'if .repeat then 1 else 0 end')'
+FARM_ENV='$(j '.farm_env // ""')'
 EOF
 cp "$TARGET" "$OUT/io/target.json"
 
