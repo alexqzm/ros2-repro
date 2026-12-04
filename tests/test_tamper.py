@@ -91,6 +91,11 @@ def test_differing():
     added = ("├── control.tar.zst\n│ ├── control.tar\n│ │ ├── file list\n"
              "│ │ │ +-rwxr-xr-x   0 root (0) root (0)  120 2026-12-04 15:00:00.000000 ./postinst\n")
     assert tool.differing(added) == (["./postinst"], False)
+    # lines of a file's own diff (disassembly, hexdump) are not listing entries
+    content = ("├── data.tar.zst\n│ ├── data.tar\n│ │ ├── ./opt/ros/jazzy/lib/libx.so\n"
+               "│ │ │ ├── objdump --disassemble {}\n│ │ │ │ -\tlea    0x198e(%rip),%rsi\n│ │ │ │ +\tlea    0x1a8e(%rip),%rsi\n"
+               "│ │ │ ├── strings --all --bytes=8 {}\n│ │ │ │ -cannot get file size\n│ │ │ │ +Cannot get file size\n")
+    assert tool.differing(content) == (["./opt/ros/jazzy/lib/libx.so"], False)
 
 
 def test_select_is_seeded_and_respects_the_rules():

@@ -228,23 +228,27 @@ def _listing_path(line):
 
 def differing(report_text):
     """Files that differ in a diffoscope report of two .deb files: files with different content, and files
-    that the tar listings show as added, removed or changed in anything but the modification time (mode,
-    owner, size). Second value: whether nothing else than modification times differs (the same test as
-    rosrepro.verification)."""
-    files = {m.group(1) for ln in report_text.splitlines()
-             if (m := _PATH.match(ln)) and m.group(1) != "./md5sums"}
+    that the listings of the inner tar archives show as added, removed or changed in anything but the
+    modification time (mode, owner, size). Second value: whether nothing else than modification times
+    differs (the same test as rosrepro.verification)."""
+    lines = report_text.splitlines()
+    files = {m.group(1) for ln in lines if (m := _PATH.match(ln)) and m.group(1) != "./md5sums"}
     other = "Max text output size reached" in report_text
-    minus, plus = {}, {}
-    for ln in report_text.splitlines():
-        m = re.match(r"^((?:│ )+)([-+])(.*)$", ln)
-        if m:
-            if m.group(1).count("│") >= 3:
-                entry = _TS.sub("<mtime>", m.group(3))
-                (minus if m.group(2) == "-" else plus)[_listing_path(entry)] = entry
-            continue
+    minus, plus, sections = {}, {}, {}
+    for ln in lines:
         m = re.match(r"^((?:│ )*)[├└]── (.*)$", ln)
-        if m and m.group(1).count("│") >= 1 and not re.match(r"(file list|stat \{\}|data\.tar|control\.tar)", m.group(2)):
-            other = True
+        if m:
+            depth = m.group(1).count("│")
+            sections = {k: v for k, v in sections.items() if k < depth}
+            sections[depth] = m.group(2)
+            if depth >= 1 and not re.match(r"(file list|stat \{\}|data\.tar|control\.tar)", m.group(2)):
+                other = True
+            continue
+        m = re.match(r"^((?:│ )+)([-+])(.*)$", ln)
+        # only the listings of the inner tar archives; the outer ar listing (depth 1) shows compressed sizes
+        if m and m.group(1).count("│") >= 2 and sections.get(m.group(1).count("│") - 1) == "file list":
+            entry = _TS.sub("<mtime>", m.group(3))
+            (minus if m.group(2) == "-" else plus)[_listing_path(entry)] = entry
     files |= {p for p in set(minus) | set(plus) if minus.get(p) != plus.get(p)}
     files = sorted(files)
     return files, not files and not other

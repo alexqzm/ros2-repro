@@ -82,13 +82,19 @@ run() {   # $1: mode, $2: output directory, $3: repository under /stage4
 }
 run prepare "$OUT/install-prepare"
 python3 "$HERE/prefetch.py" "$OUT/install-prepare/uris.txt" "$CACHE" 12 | tee "$OUT/install-prepare/prefetch.log"
+# every package that comes from the ROS archive (ros-jazzy-*, but also e.g. python3-catkin-pkg-modules)
+# goes into the test repository, as if the attacker served the whole ROS repository
 mkdir -p "$OUT/ros-debs"
-for f in "$CACHE"/ros-*.deb; do
-    case "$(basename "$f")" in
-        "${DEB}_"*) rm -f "$f" ;;       # the official package itself: only the tampered one may be installed
-        *) cp "$f" "$OUT/ros-debs/" ;;
+while read -r url name _; do
+    case "$url" in
+        *snapshots.ros.org*) ;;
+        *) continue ;;
     esac
-done
+    case "$name" in
+        "${DEB}_"*) rm -f "$CACHE/$name" ;;   # the official package itself: only the tampered one may be installed
+        *) cp "$CACHE/$name" "$OUT/ros-debs/" ;;
+    esac
+done < "$OUT/install-prepare/uris.txt"
 KEYS=$(mktemp -d)
 DEPS=("$OUT"/ros-debs/*.deb)
 echo "ROS dependencies in the test repository: ${#DEPS[@]}"
