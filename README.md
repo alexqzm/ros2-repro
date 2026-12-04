@@ -1,7 +1,7 @@
 # ros2-repro: can the official ROS 2 binary packages be verified independently?
 
 [![tests](https://github.com/alexqzm/ros2-repro/actions/workflows/tests.yml/badge.svg)](https://github.com/alexqzm/ros2-repro/actions/workflows/tests.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24836655.svg)](https://doi.org/10.5281/zenodo.24836655)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24844782.svg)](https://doi.org/10.5281/zenodo.24844782)
 
 Code, raw data and results of a study of the official ROS 2 Jazzy binary packages for Ubuntu 24.04:
 whether the package archive agrees with the release metadata (stage 1), whether an outsider can
@@ -533,7 +533,8 @@ These commands rewrite the files in `results/` byte for byte; `git status` shows
 
 ## Citation and license
 
-Cite the repository with the metadata in [`CITATION.cff`](CITATION.cff); release 0.1.0 is archived on Zenodo as
-[doi:10.5281/zenodo.24836655](https://doi.org/10.5281/zenodo.24836655). The code, the results and the
+Cite the repository with the metadata in [`CITATION.cff`](CITATION.cff). Release 0.2.0 is archived on Zenodo as
+[doi:10.5281/zenodo.24844782](https://doi.org/10.5281/zenodo.24844782); release 0.1.0, which has stages 1–3 but not the analysis
+of what a verifier can check or stage 4, as [doi:10.5281/zenodo.24836655](https://doi.org/10.5281/zenodo.24836655). The code, the results and the
 build records are released under the Apache License 2.0 ([`LICENSE`](LICENSE)). The copies of public ROS
 metadata under `data/` (package indexes, rosdistro files, keys) remain under the terms of their sources.

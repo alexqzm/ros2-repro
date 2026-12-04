@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [0.2.0] — 2026-12-04
 
+Zenodo archive of the release: [doi:10.5281/zenodo.24844782](https://doi.org/10.5281/zenodo.24844782).
+
 Adds what an independent verifier can check and at what cost, and stage 4, tampered packages.
 
 ### Added
